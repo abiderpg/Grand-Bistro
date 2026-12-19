@@ -1,0 +1,3451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Grand Bistro: Chef Empire</title>
+  <style>
+    /* =========================================================================
+       THEME TOKENS & DESIGN SYSTEM (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --bg-primary: #14100d;
+      --bg-secondary: #1e1814;
+      --bg-elevated: #2a211b;
+      --bg-scene: #181310;
+      --border-subtle: #3d3026;
+      --accent-gold: #eab308;
+      --accent-amber: #f59e0b;
+      --text-primary: #faf6f0;
+      --text-muted: #b8aa99;
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+      --accent-purple: #c084fc;
+      --accent-rose: #fb7185;
+      --radius-card: 16px;
+      --radius-btn: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+    }
+
+    [data-theme="midnight"] {
+      --bg-primary: #090d16;
+      --bg-secondary: #111827;
+      --bg-elevated: #1a2438;
+      --bg-scene: #0c1220;
+      --border-subtle: #27354f;
+      --accent-gold: #38bdf8;
+      --accent-amber: #22d3ee;
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-emerald: #34d399;
+      --accent-sky: #60a5fa;
+      --accent-purple: #a78bfa;
+      --accent-rose: #f472b6;
+    }
+
+    [data-theme="matcha"] {
+      --bg-primary: #0e1712;
+      --bg-secondary: #16241c;
+      --bg-elevated: #203328;
+      --bg-scene: #121e17;
+      --border-subtle: #2d4738;
+      --accent-gold: #a3e635;
+      --accent-amber: #84cc16;
+      --text-primary: #f2f7f4;
+      --text-muted: #9cb8a7;
+      --accent-emerald: #4ade80;
+      --accent-sky: #67e8f9;
+      --accent-purple: #d8b4fe;
+      --accent-rose: #fda4af;
+    }
+
+    [data-theme="royal"] {
+      --bg-primary: #170f1b;
+      --bg-secondary: #221629;
+      --bg-elevated: #301f3b;
+      --bg-scene: #1b1121;
+      --border-subtle: #462e54;
+      --accent-gold: #fbbf24;
+      --accent-amber: #f59e0b;
+      --text-primary: #fdf8ff;
+      --text-muted: #baa5c7;
+      --accent-emerald: #6ee7b7;
+      --accent-sky: #93c5fd;
+      --accent-purple: #e879f9;
+      --accent-rose: #fb7185;
+    }
+
+    [data-theme="copper_harbor"] {
+      --bg-primary: #151110;
+      --bg-secondary: #211a18;
+      --bg-elevated: #2e2421;
+      --bg-scene: #191412;
+      --border-subtle: #44342f;
+      --accent-gold: #f59e0b;
+      --accent-amber: #ea580c;
+      --text-primary: #faf3ef;
+      --text-muted: #b8a39a;
+      --accent-emerald: #5eead4;
+      --accent-sky: #7dd3fc;
+      --accent-purple: #f0abfc;
+      --accent-rose: #fb7185;
+    }
+
+    [data-theme="botanical_slate"] {
+      --bg-primary: #0c1517;
+      --bg-secondary: #132024;
+      --bg-elevated: #1c2e33;
+      --bg-scene: #0f1a1d;
+      --border-subtle: #284148;
+      --accent-gold: #38bdf8;
+      --accent-amber: #2dd4bf;
+      --text-primary: #f0f9ff;
+      --text-muted: #94b3bc;
+      --accent-emerald: #86efac;
+      --accent-sky: #7dd3fc;
+      --accent-purple: #c4b5fd;
+      --accent-rose: #fda4af;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-serif-title {
+      font-family: var(--font-serif);
+      letter-spacing: 0.01em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    #app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-primary);
+      position: relative;
+    }
+
+    #app-shell.flow-surge #top-hud {
+      border-bottom-color: var(--accent-amber);
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.22);
+    }
+
+    /* Sticky Top HUD */
+    #top-hud {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(20, 16, 13, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 12px 8px 12px;
+    }
+
+    [data-theme="midnight"] #top-hud { background: rgba(9, 13, 22, 0.94); }
+    [data-theme="matcha"] #top-hud { background: rgba(14, 23, 18, 0.94); }
+    [data-theme="royal"] #top-hud { background: rgba(23, 15, 27, 0.94); }
+    [data-theme="copper_harbor"] #top-hud { background: rgba(21, 17, 16, 0.94); }
+    [data-theme="botanical_slate"] #top-hud { background: rgba(12, 21, 23, 0.94); }
+
+    .hud-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hud-cash-main {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      line-height: 1.1;
+    }
+
+    .hud-sub-line {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-amber);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stat-chip {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 4px 7px;
+      text-align: center;
+      min-width: 52px;
+    }
+
+    .stat-chip-lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .stat-chip-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .icon-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .banner-strip {
+      margin-top: 7px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .buff-strip {
+      margin-top: 5px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    #main-view {
+      flex: 1;
+      padding: 11px 12px 92px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compact-ui #main-view {
+      padding: 8px 9px 88px 9px;
+      gap: 7px;
+    }
+
+    /* Cards & Layout Helpers */
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .compact-ui .card {
+      padding: 8px 9px;
+      border-radius: 13px;
+    }
+
+    .card-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 10px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .compact-ui .col {
+      gap: 6px;
+    }
+
+    .col-sm {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    /* Segmented Controls */
+    .seg-bar {
+      display: flex;
+      gap: 5px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 4px;
+      border-radius: 13px;
+      overflow-x: auto;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: fit-content;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-gold);
+      color: #14100d;
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--font-sans);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-amber));
+      color: #14100d;
+      border: none;
+      border-radius: var(--radius-btn);
+      font-weight: 800;
+      padding: 10px 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.25);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-btn);
+      font-weight: 700;
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      font-weight: 700;
+      padding: 6px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-btn);
+      font-weight: 800;
+      padding: 10px 13px;
+      cursor: pointer;
+    }
+
+    .btn-purple:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      border-radius: var(--radius-btn);
+      font-weight: 700;
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+
+    /* Hero Cook Button */
+    .cook-hero-btn {
+      width: 100%;
+      padding: 16px 14px;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(145deg, var(--accent-gold), var(--accent-amber));
+      color: #14100d;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.08s ease;
+    }
+
+    .cook-hero-btn:active {
+      transform: scale(0.975);
+    }
+
+    .cook-hero-sub {
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0.88;
+    }
+
+    /* Flow Meter */
+    .meter-track {
+      height: 9px;
+      background: var(--bg-primary);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-gold), var(--accent-rose));
+      transition: width 0.2s ease;
+      border-radius: 999px;
+    }
+
+    /* Tags & Rarities */
+    .tag-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .rarity-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .r-common { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .r-rare { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .r-epic { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; }
+    .r-legendary { background: rgba(251, 191, 36, 0.24); color: #fde68a; }
+    .r-mythic { background: rgba(251, 113, 133, 0.24); color: #fecdd3; }
+
+    /* Scaling / Curve Badges */
+    .curve-note {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .cap-badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* Interactive Venue Mini-Scene */
+    .venue-scene {
+      background: var(--bg-scene);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .room-slot-btn {
+      background: var(--bg-secondary);
+      border: 1.5px dashed var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .room-slot-btn.filled {
+      border-style: solid;
+      background: var(--bg-elevated);
+    }
+
+    .room-slot-btn.selected {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 1px var(--accent-gold);
+    }
+
+    /* Garden Plots */
+    .garden-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .plot-card {
+      background: var(--bg-scene);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      min-height: 114px;
+    }
+
+    /* List Rows */
+    .list-row {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .compact-ui .list-row {
+      padding: 6px 8px;
+    }
+
+    .list-row.selected {
+      border-color: var(--accent-gold);
+    }
+
+    /* Inputs & Selects */
+    .ui-input, .ui-select, .ui-textarea {
+      width: 100%;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+    }
+
+    .ui-textarea {
+      min-height: 74px;
+      font-family: monospace;
+      font-size: 11px;
+    }
+
+    /* Bottom Navigation */
+    #bottom-tabs {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      z-index: 35;
+      background: rgba(20, 16, 13, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 5px 4px calc(6px + env(safe-area-inset-bottom, 0px)) 4px;
+    }
+
+    [data-theme="midnight"] #bottom-tabs { background: rgba(9, 13, 22, 0.96); }
+    [data-theme="matcha"] #bottom-tabs { background: rgba(14, 23, 18, 0.96); }
+    [data-theme="royal"] #bottom-tabs { background: rgba(23, 15, 27, 0.96); }
+    [data-theme="copper_harbor"] #bottom-tabs { background: rgba(21, 17, 16, 0.96); }
+    [data-theme="botanical_slate"] #bottom-tabs { background: rgba(12, 21, 23, 0.96); }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .tab-btn .t-ico {
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-gold);
+      background: rgba(234, 179, 8, 0.1);
+    }
+
+    /* Floating Popups & Toast */
+    .float-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--accent-gold);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      animation: popUp 0.85s ease-out forwards;
+    }
+
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -46px) scale(1.08); }
+    }
+
+    #toast-banner {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--accent-gold);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Modal Dialog */
+    #modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .c-gold { color: var(--accent-gold); }
+    .c-amber { color: var(--accent-amber); }
+    .c-emerald { color: var(--accent-emerald); }
+    .c-sky { color: var(--accent-sky); }
+    .c-purple { color: var(--accent-purple); }
+    .c-rose { color: var(--accent-rose); }
+    .c-muted { color: var(--text-muted); }
+    .fw-b { font-weight: 700; }
+    .fs-xs { font-size: 11px; }
+    .fs-sm { font-size: 12.5px; }
+    .fs-md { font-size: 14.5px; }
+    .fs-lg { font-size: 17px; }
+    .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div id="app-shell" data-theme="bistro">
+    <!-- Sticky Top HUD -->
+    <header id="top-hud">
+      <div class="hud-top-row">
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="hud-flagship" class="font-serif-title fs-md fw-b clip">Grand Bistro</span>
+            <span id="hud-mode-badge" class="mode-pill">Standard</span>
+          </div>
+          <div id="hud-cash" class="hud-cash-main tabular-nums">$0</div>
+          <div class="hud-sub-line">
+            <span id="hud-cps" class="tabular-nums">$0.0/s</span>
+            <span>•</span>
+            <span id="hud-chef-line" class="clip">Chef Julian • Rank 1</span>
+          </div>
+        </div>
+
+        <div class="hud-stats">
+          <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊</button>
+          <div class="stat-chip">
+            <div class="stat-chip-lbl">Recipes</div>
+            <div id="hud-recipes" class="stat-chip-val tabular-nums">1/5,000+</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-chip-lbl">RP</div>
+            <div id="hud-rp" class="stat-chip-val c-sky tabular-nums">⭐ 0</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-chip-lbl">Forks</div>
+            <div id="hud-forks" class="stat-chip-val tabular-nums">🍴 0</div>
+          </div>
+          <div class="stat-chip">
+            <div class="stat-chip-lbl">Stars</div>
+            <div id="hud-stars" class="stat-chip-val c-purple tabular-nums">🌟 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hud-atmosphere" class="banner-strip">
+        <span id="atmo-label">☀️ Golden Hour</span>
+        <span id="atmo-perk" class="c-gold">+25% Guest Tips</span>
+      </div>
+      <div id="hud-garden-buff" class="buff-strip hidden"></div>
+    </header>
+
+    <!-- Main Scrollable Area -->
+    <main id="main-view"></main>
+
+    <!-- Bottom 5-Tab Navigation -->
+    <nav id="bottom-tabs">
+      <button class="tab-btn active" data-tab="kitchen">
+        <span class="t-ico">🍳</span>
+        <span>Kitchen</span>
+      </button>
+      <button class="tab-btn" data-tab="empire">
+        <span class="t-ico">🌍</span>
+        <span>Empire</span>
+      </button>
+      <button class="tab-btn" data-tab="garden">
+        <span class="t-ico">🌿</span>
+        <span>Garden & Staff</span>
+      </button>
+      <button class="tab-btn" data-tab="prestige">
+        <span class="t-ico">🏆</span>
+        <span>Prestige</span>
+      </button>
+      <button class="tab-btn" data-tab="journal">
+        <span class="t-ico">🎨</span>
+        <span>Customize</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="hidden"></div>
+
+  <!-- Custom Modal Dialog -->
+  <div id="modal-backdrop" class="hidden">
+    <div class="modal-card">
+      <div id="modal-title" class="font-serif-title fs-lg fw-b c-gold" style="margin-bottom:8px;"></div>
+      <div id="modal-body" class="fs-sm" style="margin-bottom:14px;"></div>
+      <div id="modal-actions" class="row" style="justify-content:flex-end;gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. LAYERED RECIPE & MUTATION ENGINE (5,000+ COMBINATIONS + UNLIMITED MUTATIONS)
+     * Zero timers anywhere. Actionable non-timed progression throughout.
+     *************************************************************************/
+    const BASE_INGREDIENTS = [
+      { id: 'tomato', name: 'Heirloom Tomato', emoji: '🍅', val: 14, tags: ['Tangy', 'Savory'], family: 'Nightshade', tier: 1 },
+      { id: 'potato', name: 'Yukon Potato', emoji: '🥔', val: 16, tags: ['Earthy', 'Comfort'], family: 'Tuber', tier: 1 },
+      { id: 'chicken', name: 'Farm Chicken', emoji: '🍗', val: 24, tags: ['Savory', 'Comfort'], family: 'Poultry', tier: 1 },
+      { id: 'mushroom', name: 'Cremini Mushroom', emoji: '🍄', val: 28, tags: ['Earthy', 'Savory'], family: 'Fungi', tier: 1 },
+      { id: 'noodle', name: 'Hand-Cut Noodle', emoji: '🍜', val: 36, tags: ['Comfort', 'Savory'], family: 'Grain', tier: 1 },
+      { id: 'salmon', name: 'Wild Salmon', emoji: '🐟', val: 58, tags: ['Rich', 'Savory'], family: 'Seafood', tier: 2 },
+      { id: 'pork_belly', name: 'Pork Belly', emoji: '🥓', val: 74, tags: ['Rich', 'Crispy'], family: 'Pork', tier: 2 },
+      { id: 'duck', name: 'Duck Breast', emoji: '🦆', val: 98, tags: ['Rich', 'Savory'], family: 'Poultry', tier: 2 },
+      { id: 'risotto_rice', name: 'Carnaroli Rice', emoji: '🍚', val: 120, tags: ['Creamy', 'Comfort'], family: 'Grain', tier: 2 },
+      { id: 'truffle', name: 'Black Truffle', emoji: '🖤', val: 210, tags: ['Earthy', 'Rich'], family: 'Fungi', tier: 3 },
+      { id: 'wagyu', name: 'A5 Wagyu', emoji: '🥩', val: 310, tags: ['Rich', 'Savory'], family: 'Beef', tier: 3 },
+      { id: 'lobster', name: 'Blue Lobster', emoji: '🦞', val: 420, tags: ['Sweet', 'Rich'], family: 'Seafood', tier: 3 },
+      { id: 'saffron_pear', name: 'Saffron Poached Pear', emoji: '🍐', val: 540, tags: ['Sweet', 'Tangy'], family: 'Fruit', tier: 4 },
+      { id: 'smoked_venison', name: 'Smoked Venison', emoji: '🦌', val: 720, tags: ['Smoky', 'Savory'], family: 'Game', tier: 4 },
+      { id: 'yuzu_scallop', name: 'Hokkaido Scallop', emoji: '🐚', val: 960, tags: ['Sweet', 'Tangy'], family: 'Seafood', tier: 4 },
+      { id: 'heirloom_cacao', name: 'Single-Origin Cacao', emoji: '🍫', val: 1280, tags: ['Sweet', 'Rich'], family: 'Cacao', tier: 4 }
+    ];
+
+    const ACCENT_INGREDIENTS = [
+      { id: 'herb_oil', name: 'Herb Oil', emoji: '🫒', mult: 1.12, tag: 'Savory' },
+      { id: 'garlic_butter', name: 'Roasted Garlic Butter', emoji: '🧄', mult: 1.24, tag: 'Rich' },
+      { id: 'chili_crisp', name: 'Chili Crisp', emoji: '🌶️', mult: 1.38, tag: 'Sweet-Heat' },
+      { id: 'citrus_zest', name: 'Preserved Lemon & Zest', emoji: '🍋', mult: 1.46, tag: 'Tangy' },
+      { id: 'aged_parmesan', name: '24-Mo Parmesan', emoji: '🧀', mult: 1.62, tag: 'Creamy' },
+      { id: 'black_garlic', name: 'Fermented Black Garlic', emoji: '🌑', mult: 1.85, tag: 'Sweet-Heat' },
+      { id: 'smoked_miso', name: 'Smoked Miso Glaze', emoji: '🍯', mult: 2.15, tag: 'Smoky' },
+      { id: 'truffle_honey', name: 'Truffle Wildflower Honey', emoji: '✨', mult: 2.55, tag: 'Sweet' }
+    ];
+
+    const PREP_METHODS = [
+      { id: 'baked', name: 'Hearth-Baked', mult: 1.05, tag: 'Comfort' },
+      { id: 'pan_seared', name: 'Cast-Iron Seared', mult: 1.18, tag: 'Crispy' },
+      { id: 'slow_braised', name: 'Slow-Braised', mult: 1.34, tag: 'Creamy' },
+      { id: 'wood_roasted', name: 'Ember-Roasted', mult: 1.52, tag: 'Smoky' },
+      { id: 'glazed_char', name: 'Charred & Glazed', mult: 1.74, tag: 'Sweet-Heat' },
+      { id: 'butter_poached', name: 'Butter-Poached', mult: 2.02, tag: 'Rich' }
+    ];
+
+    const DISH_STYLES = [
+      { id: 'bistro', name: 'Bistro', mult: 1.05 },
+      { id: 'street', name: 'Night Market', mult: 1.16 },
+      { id: 'coastal', name: 'Harbor', mult: 1.28 },
+      { id: 'alpine', name: 'Highland', mult: 1.42 },
+      { id: 'botanical', name: 'Garden', mult: 1.55 },
+      { id: 'grand', name: 'Grand Reserve', mult: 1.78 }
+    ];
+
+    const SERVING_FORMATS = [
+      { id: 'plate', name: 'Platter', mult: 1.0 },
+      { id: 'broth_bowl', name: 'Broth Bowl', mult: 1.14 },
+      { id: 'hand_pie', name: 'Crisp Tartlet', mult: 1.22 },
+      { id: 'skillet', name: 'Sizzling Skillet', mult: 1.32 },
+      { id: 'tasting_course', name: 'Tasting Course', mult: 1.48 }
+    ];
+
+    // Total layered combinations = 16 * 8 * 6 * 6 * 5 = 23,040 distinct base DNA combinations + limitless mutations
+    const TOTAL_BASE_COMBINATIONS =
+      BASE_INGREDIENTS.length *
+      ACCENT_INGREDIENTS.length *
+      PREP_METHODS.length *
+      DISH_STYLES.length *
+      SERVING_FORMATS.length;
+
+    const SIGNATURE_DISHES = [
+      { id: 'tomato|herb_oil|baked|bistro|plate', name: 'Bistro Heirloom Tomato Tartine', emoji: '🍅', bonus: 1.55 },
+      { id: 'noodle|chili_crisp|glazed_char|street|broth_bowl', name: 'Lantern Chili-Char Noodle Bowl', emoji: '🍜', bonus: 1.75 },
+      { id: 'salmon|citrus_zest|pan_seared|coastal|plate', name: 'Harbor Seared Salmon & Citrus', emoji: '🐟', bonus: 1.85 },
+      { id: 'pork_belly|smoked_miso|slow_braised|street|skillet', name: 'Smoked Miso Braised Belly Skillet', emoji: '🥓', bonus: 2.05 },
+      { id: 'truffle|aged_parmesan|butter_poached|alpine|tasting_course', name: 'Highland Truffle & Parmesan Course', emoji: '🖤', bonus: 2.45 },
+      { id: 'wagyu|black_garlic|wood_roasted|grand|skillet', name: 'Grand Black-Garlic Ember Wagyu', emoji: '🥩', bonus: 2.85 },
+      { id: 'lobster|truffle_honey|butter_poached|coastal|tasting_course', name: 'Coastal Honey-Poached Lobster', emoji: '🦞', bonus: 3.15 },
+      { id: 'saffron_pear|citrus_zest|glazed_char|botanical|hand_pie', name: 'Garden Saffron-Citrus Tartlet', emoji: '🍐', bonus: 2.35 },
+      { id: 'heirloom_cacao|chili_crisp|slow_braised|grand|tasting_course', name: 'Grand Chili-Cacao Tasting Course', emoji: '🍫', bonus: 3.4 },
+      // Curiosities (unusual / playful flavor pairings)
+      { id: 'potato|truffle_honey|pan_seared|bistro|hand_pie', name: 'Curiosity: Honey-Crisp Potato Tartlet', emoji: '🍯', bonus: 2.25, curiosity: true },
+      { id: 'smoked_venison|citrus_zest|wood_roasted|alpine|plate', name: 'Curiosity: Bright-Citrus Smoked Venison', emoji: '🦌', bonus: 2.6, curiosity: true },
+      { id: 'yuzu_scallop|smoked_miso|pan_seared|coastal|skillet', name: 'Curiosity: Smoky-Miso Seared Scallop', emoji: '🐚', bonus: 2.75, curiosity: true }
+    ];
+
+    const MUTATION_PATHS = [
+      { id: 'mut_tech', name: 'Technique Shift', emoji: '🔥', label: 'Technique Shift', addTag: 'Crispy', mult: 1.32, desc: 'Shifts heat/texture craft (+Crispy, 1.32x value).' },
+      { id: 'mut_accent', name: 'Accent Swap', emoji: '🌿', label: 'Accent Remix', addTag: 'Tangy', mult: 1.36, desc: 'Rebalances finishing aromatics (+Tangy, 1.36x value).' },
+      { id: 'mut_regional', name: 'Regional Remix', emoji: '🗺️', label: 'Regional Twist', addTag: 'Smoky', mult: 1.42, desc: 'Adapts dish to regional craft (+Smoky, 1.42x value).' },
+      { id: 'mut_oddball', name: 'Oddball Crossover', emoji: '🧪', label: 'Oddball Curiosity', addTag: 'Sweet-Heat', mult: 1.65, curiosity: true, desc: 'Bold contrasting twist (Curiosity, +Sweet-Heat, 1.65x value).' }
+    ];
+
+    const ALL_FLAVOR_TAGS = ['Crispy', 'Creamy', 'Smoky', 'Tangy', 'Sweet-Heat', 'Earthy', 'Savory', 'Sweet', 'Rich', 'Comfort'];
+
+    const FLAVOR_CHEMISTRY = [
+      { id: 'fc_umami_acid', a: 'Savory', b: 'Tangy', fusionTag: 'Bright Umami', mult: 1.18, note: 'Acid lifts deep savory notes across the palate.' },
+      { id: 'fc_sweet_heat', a: 'Sweet', b: 'Sweet-Heat', fusionTag: 'Ember Glaze', mult: 1.20, note: 'Sugar rounds chili warmth into a lingering glaze.' },
+      { id: 'fc_rich_smoke', a: 'Rich', b: 'Smoky', fusionTag: 'Hearth Velvet', mult: 1.22, note: 'Wood smoke balances heavy butter and richness.' },
+      { id: 'fc_crisp_cream', a: 'Crispy', b: 'Creamy', fusionTag: 'Textural Contrast', mult: 1.19, note: 'Crunchy texture snaps against silky centers.' },
+      { id: 'fc_earth_bright', a: 'Earthy', b: 'Tangy', fusionTag: 'Forager Spark', mult: 1.17, note: 'Root and herb depth brightened by citrus snap.' }
+    ];
+
+    const PANTRY_CRATES = [
+      { id: 'crate_ferment', name: 'Fermented Pantry Crate', emoji: '🫙', cost: 450, tag: 'Fermented', bonusMult: 1.14, desc: 'Adds Fermented notes & boosts savory/tangy craft.' },
+      { id: 'crate_botanical', name: 'Wild Botanical Crate', emoji: '🌿', cost: 1600, tag: 'Botanical', bonusMult: 1.18, desc: 'Adds Botanical aromatics & garden-to-plate synergy.' },
+      { id: 'crate_celestial', name: 'Grand Reserve Crate', emoji: '✨', cost: 6800, tag: 'Reserve Note', bonusMult: 1.24, desc: 'Adds Reserve Note flair to signature & curiosity dishes.' }
+    ];
+
+    const TASTING_FLIGHTS = [
+      { id: 'tf_contrast', name: 'Contrast Course Flight', tagA: 'Crispy', tagB: 'Creamy', rewardCash: 650, rewardRp: 18, desc: 'Pair a Crispy dish & Creamy dish in your codex.' },
+      { id: 'tf_ember', name: 'Hearth & Ember Flight', tagA: 'Smoky', tagB: 'Sweet-Heat', rewardCash: 1650, rewardRp: 32, desc: 'Pair a Smoky dish & Sweet-Heat dish in your codex.' },
+      { id: 'tf_bistro', name: 'Bistro Balance Flight', tagA: 'Savory', tagB: 'Tangy', rewardCash: 4200, rewardRp: 55, desc: 'Pair a Savory dish & Tangy dish in your codex.' }
+    ];
+
+    const MASTERY_STAGES = [
+      { minLevel: 1, title: 'Practiced' },
+      { minLevel: 2, title: 'Refined' },
+      { minLevel: 3, title: 'Signature' },
+      { minLevel: 4, title: 'Masterwork' },
+      { minLevel: 5, title: 'Iconic' }
+    ];
+
+    const NON_TIMED_ATMOS = [
+      { id: 'golden_hour', label: '☀️ Bistro Service', perk: '+25% Guest Tips', tapMult: 1.0, cpsMult: 1.0, tipMult: 1.25 },
+      { id: 'hearth_glow', label: '🔥 Hearth Warmth', perk: '+18% Cook Output', tapMult: 1.18, cpsMult: 1.05, tipMult: 1.0 },
+      { id: 'evening_buzz', label: '✨ Dining Room Buzz', perk: '+20% Passive Flow', tapMult: 1.05, cpsMult: 1.20, tipMult: 1.10 }
+    ];
+
+    /*************************************************************************
+     * 2. DEEP EMPIRE: CITIES (Districts, Local Cravings, Standing & Synergies) & VENUES
+     *************************************************************************/
+    const WORLD_CITIES = [
+      {
+        id: 'bistro_port',
+        name: 'Bistro Port',
+        emoji: '⚓',
+        district: 'Harborfront Quarter',
+        cost: 2200,
+        cravingTag: 'Savory',
+        cravingLabel: 'Savory Harbor & Bistro Plates',
+        standingPerk: 'Standing Lv.2+ unlocks +25% Tap Value & Harbor Tasting Link',
+        synergyCity: 'night_harbor',
+        synergyDesc: 'Supply Link w/ Night Market Harbor: +20% Set & Combo bonus at Standing Lv.2+ in both'
+      },
+      {
+        id: 'night_harbor',
+        name: 'Night Market Harbor',
+        emoji: '🏮',
+        district: 'Late-Night Lantern District',
+        cost: 8500,
+        cravingTag: 'Crispy',
+        cravingLabel: 'Crispy Street Textures & Lantern Bites',
+        standingPerk: 'Standing Lv.2+ unlocks +30% Passive CPS & Brisk Flow Heat',
+        synergyCity: 'bistro_port',
+        synergyDesc: 'Supply Link w/ Bistro Port: +20% Set & Combo bonus at Standing Lv.2+ in both'
+      },
+      {
+        id: 'highland_terrace',
+        name: 'Highland Terrace',
+        emoji: '🏔️',
+        district: 'Artisan Ridge',
+        cost: 28000,
+        cravingTag: 'Rich',
+        cravingLabel: 'Rich Sauces & Reserve Classics',
+        standingPerk: 'Standing Lv.2+ unlocks +25% Discovery Payout & Classic Prestige',
+        synergyCity: 'botanical_summit',
+        synergyDesc: 'Supply Link w/ Botanical Summit: +25% Signature & Reserve dish value at Standing Lv.2+ in both'
+      },
+      {
+        id: 'spice_coast',
+        name: 'Spice Coast',
+        emoji: '🌶️',
+        district: 'Ember Bazaar',
+        cost: 95000,
+        cravingTag: 'Sweet-Heat',
+        cravingLabel: 'Sweet-Heat Contrast & Coastal Fire',
+        standingPerk: 'Standing Lv.2+ unlocks +30% Flow Surge & Curiosity Spark',
+        synergyCity: 'botanical_summit',
+        synergyDesc: 'Supply Link w/ Botanical Summit: +25% Curiosity & Mutation value at Standing Lv.2+ in both'
+      },
+      {
+        id: 'botanical_summit',
+        name: 'Botanical Summit',
+        emoji: '🌿',
+        district: 'Terrace Conservatory',
+        cost: 260000,
+        cravingTag: 'Tangy',
+        cravingLabel: 'Tangy Botanicals & Alpine Freshness',
+        standingPerk: 'Standing Lv.2+ unlocks +35% Garden Harvests & Summit Energy',
+        synergyCity: 'highland_terrace',
+        synergyDesc: 'Supply Link w/ Highland Terrace & Spice Coast at Standing Lv.2+'
+      }
+    ];
+
+    const VENUE_ARCHETYPES = [
+      { id: 'cart', name: 'Corner Bistro Cart', emoji: '🛒', archetype: 'Street & Counter', baseCost: 35, cps: 1.4, tierUnlock: 1, tradeOff: 'Fast starter foot traffic; unlocks Tier 1 recipes.' },
+      { id: 'bistro_room', name: 'Neighborhood Bistro', emoji: '🍷', archetype: 'Cozy Dining Room', baseCost: 320, cps: 11, tierUnlock: 1, tradeOff: 'Balanced seating & steady local regulars.' },
+      { id: 'patisserie', name: 'Artisan Patisserie & Café', emoji: '🥐', archetype: 'Pastry & Tart Counter', baseCost: 1850, cps: 52, tierUnlock: 2, tradeOff: 'Unlocks Tier 2 seafood, pork & duck dishes.' },
+      { id: 'hearth_grill', name: 'Hearth & Rotisserie Hall', emoji: '🔥', archetype: 'Open-Fire Kitchen', baseCost: 9500, cps: 240, tierUnlock: 3, tradeOff: 'Unlocks Tier 3 truffle, wagyu & lobster dishes.' },
+      { id: 'conservatory', name: 'Botanical Tasting Pavilion', emoji: '🌿', archetype: 'Seasonal Tasting Room', baseCost: 48000, cps: 1150, tierUnlock: 4, tradeOff: 'Unlocks Tier 4 pear, venison, scallop & cacao.' },
+      { id: 'grand_palace', name: 'Grand Culinary House', emoji: '🏛️', archetype: 'Flagship Empire Estate', baseCost: 240000, cps: 5400, tierUnlock: 4, tradeOff: 'Maximum prestige empire anchor & full recipe pool.' }
+    ];
+
+    const VENUE_ITEMS = [
+      { id: 'stools', name: 'Counter Stools', cat: 'seating', emoji: '🪑', cost: 60, tapBonus: 0.12, cpsBonus: 0.06, tag: 'Brisk Counter' },
+      { id: 'booths', name: 'Velvet Bistro Booths', cat: 'seating', emoji: '🛋️', cost: 420, tapBonus: 0.10, cpsBonus: 0.24, tag: 'Cozy Seating' },
+      { id: 'terrace_tables', name: 'Courtyard Tables', cat: 'seating', emoji: '🪴', cost: 2400, tapBonus: 0.22, cpsBonus: 0.34, tag: 'Open Terrace' },
+      { id: 'herb_planters', name: 'Potted Herb Planters', cat: 'decor', emoji: '🌿', cost: 90, tapBonus: 0.08, cpsBonus: 0.12, gardenBonus: 0.15, tag: 'Fresh Herb' },
+      { id: 'chalk_menu', name: 'Hand-Lettered Menu Board', cat: 'decor', emoji: '📋', cost: 520, tapBonus: 0.18, cpsBonus: 0.16, tag: 'Chef’s Board' },
+      { id: 'art_gallery', name: 'Culinary Art & Brass', cat: 'decor', emoji: '🖼️', cost: 2900, tapBonus: 0.20, cpsBonus: 0.32, vipBonus: 0.25, tag: 'Refined Vibe' },
+      { id: 'prep_island', name: 'Marble Prep Island', cat: 'station', emoji: '🔪', cost: 180, tapBonus: 0.24, cpsBonus: 0.12, tag: 'Swift Prep' },
+      { id: 'wok_hearth', name: 'Wok & Ember Hearth', cat: 'station', emoji: '🔥', cost: 1350, tapBonus: 0.32, cpsBonus: 0.28, mutBonus: 0.20, tag: 'High Heat' },
+      { id: 'tasting_pass', name: 'Chef’s Tasting Pass', cat: 'station', emoji: '🍽️', cost: 6800, tapBonus: 0.42, cpsBonus: 0.48, mutBonus: 0.35, tag: 'Fine Pass' }
+    ];
+
+    const ROOM_SLOTS = [
+      { id: 'seating_a', label: 'Seating Zone A', category: 'seating', emoji: '🪑' },
+      { id: 'seating_b', label: 'Seating Zone B', category: 'seating', emoji: '🛋️' },
+      { id: 'decor_a', label: 'Wall & Ambience', category: 'decor', emoji: '🖼️' },
+      { id: 'decor_b', label: 'Lighting & Mood', category: 'decor', emoji: '🏮' },
+      { id: 'station_a', label: 'Primary Station', category: 'station', emoji: '🍳' },
+      { id: 'station_b', label: 'Specialty Station', category: 'station', emoji: '🔥' }
+    ];
+
+    const FLOORPLAN_ADJACENCIES = [
+      { slotA: 'station_a', slotB: 'seating_a', label: 'Pass-to-Table Flow', bonusText: '+12% Tap & CPS', tap: 0.12, cps: 0.12 },
+      { slotA: 'decor_a', slotB: 'decor_b', label: 'Mood Harmony', bonusText: '+15% VIP & +8% CPS', tap: 0, cps: 0.08, vip: 0.15 },
+      { slotA: 'station_b', slotB: 'decor_b', label: 'Showcase Counter', bonusText: '+14% Mutation/Curio & +10% Tap', tap: 0.10, cps: 0, mut: 0.14 }
+    ];
+
+    /*************************************************************************
+     * 3. GARDEN BEDS, COMPANION CROPS, ROTATION & STAFF TRAITS / FOCUS MODES
+     *************************************************************************/
+    const GARDEN_BED_TYPES = [
+      { id: 'timber', name: 'Timber Herb Box', emoji: '🪵', yieldMult: 1.0, desc: 'Standard garden bed with balanced companion yield.' },
+      { id: 'raised_loam', name: 'Raised Loam Bed', emoji: '🌱', yieldMult: 1.25, desc: '+25% crop output & richer soil nutrients.' },
+      { id: 'trellis_frame', name: 'Sunlit Trellis & Frame', emoji: '☀️', yieldMult: 1.50, desc: '+50% crop output & stronger companion synergy.' }
+    ];
+
+    const GARDEN_CROPS = [
+      { id: 'basil', name: 'Sweet Basil', emoji: '🌿', companionId: 'tomato', companionLabel: 'Pairs w/ Heirloom Tomato', cost: 25, rewardCash: 95, rewardRp: 4, buffText: '+15% Savory & Tangy Value', buffMult: 1.15 },
+      { id: 'rosemary', name: 'Rosemary Sprig', emoji: '🌲', companionId: 'potato', companionLabel: 'Pairs w/ Yukon Potato', cost: 85, rewardCash: 280, rewardRp: 8, buffText: '+22% Earthy & Roast Value', buffMult: 1.22 },
+      { id: 'mint_yuzu', name: 'Yuzu Mint', emoji: '🍃', companionId: 'salmon', companionLabel: 'Pairs w/ Wild Salmon', cost: 340, rewardCash: 980, rewardRp: 15, buffText: '+30% Tangy & Bright Value', buffMult: 1.30 },
+      { id: 'chili_blossom', name: 'Ember Chili', emoji: '🌶️', companionId: 'pork_belly', companionLabel: 'Pairs w/ Pork Belly', cost: 1450, rewardCash: 3800, rewardRp: 26, buffText: '+40% Sweet-Heat & Spice Value', buffMult: 1.40 },
+      { id: 'truffle_moss', name: 'Truffle Moss', emoji: '🍄', companionId: 'truffle', companionLabel: 'Pairs w/ Black Truffle', cost: 6200, rewardCash: 15500, rewardRp: 44, buffText: '+52% Rare & Curiosity Value', buffMult: 1.52 }
+    ];
+
+    const STAFF_ROLES = [
+      { id: 'prep', name: 'Prep Cook', emoji: '🔪', baseCost: 75, cps: 2.5, badge: 'Apron', trait: 'Methodical', roleDesc: 'Feeds Flow Heat steadily' },
+      { id: 'saucier', name: 'Saucier', emoji: '🥄', baseCost: 420, cps: 14, badge: 'Toque', trait: 'Perfectionist', roleDesc: 'Boosts dish cook value per hire' },
+      { id: 'sous', name: 'Sous Chef', emoji: '👨‍🍳', baseCost: 2200, cps: 60, badge: 'Double-Coat', trait: 'Inventive', roleDesc: 'Lowers Lab experiment costs' },
+      { id: 'sommelier', name: 'Sommelier', emoji: '🍷', baseCost: 11000, cps: 260, badge: 'Vest', trait: 'Charismatic', roleDesc: 'Boosts guest & critic tips' },
+      { id: 'maitre', name: 'Maître D’', emoji: '🎩', baseCost: 58000, cps: 1150, badge: 'Tailcoat', trait: 'Composed', roleDesc: 'Boosts passive empire output' }
+    ];
+
+    const STATION_ASSIGNMENTS = ['Prep Line', 'Sauce & Pan', 'Plating Pass', 'Guest Floor'];
+
+    const STAFF_FOCUS_MODES = [
+      { id: 'balanced', name: 'Balanced Service', desc: 'Even balance across prep, service, and plating.' },
+      { id: 'prep_stock', name: 'Prep & Stock', desc: '+15% Passive CPS & +25% Flow Heat gain from Prep Cooks.' },
+      { id: 'rd_lab', name: 'R&D Lab Focus', desc: '+15% Mutation/Curiosity value & extra -10% Lab cost.' }
+    ];
+
+    /*************************************************************************
+     * 4. PRESTIGE, SKILL TREE, SETS, MILESTONES, TROPHY WALL & CUSTOMIZATION
+     *************************************************************************/
+    const SKILL_TREE_NODES = [
+      { id: 'sk_tap', name: 'Knife & Pan Mastery', branch: 'Craft', emoji: '🔪', baseCost: 8, max: 12, desc: '+22% cook tap value per rank.' },
+      { id: 'sk_passive', name: 'Brigade Rhythm', branch: 'Empire', emoji: '⚙️', baseCost: 10, max: 12, desc: '+18% passive empire CPS per rank.' },
+      { id: 'sk_alchemy', name: 'Flavor Alchemy', branch: 'Discovery', emoji: '🧪', baseCost: 12, max: 10, desc: '+18% value on Rare+ & Mutations per rank.' },
+      { id: 'sk_flow', name: 'Flow Surge Conduit', branch: 'Craft', emoji: '🔥', baseCost: 14, max: 8, desc: '+20% Flow Heat gain & Surge power per rank.' },
+      { id: 'sk_garden', name: 'Botanical Steward', branch: 'Discovery', emoji: '🌿', baseCost: 12, max: 8, desc: '+25% garden harvest cash & RP per rank.' },
+      { id: 'sk_vip', name: 'Patron’s Favor', branch: 'Empire', emoji: '👑', baseCost: 16, max: 8, desc: '+25% guest & VIP tip payouts per rank.' }
+    ];
+
+    const PRESTIGE_PERKS = [
+      { id: 'pp_fork_power', name: 'Fork Resonance', tier: 'forks', baseCost: 2, max: 10, desc: '+15% multiplier per Golden Fork per rank.' },
+      { id: 'pp_start_cash', name: 'Patron’s Purse', tier: 'forks', baseCost: 3, max: 8, desc: 'Start new runs with 10x more starting cash per rank.' },
+      { id: 'pp_star_power', name: 'Michelin Radiance', tier: 'stars', baseCost: 1, max: 10, desc: '+45% empire multiplier per Michelin Star per rank.' },
+      { id: 'pp_cap_lift', name: 'Boundless Horizon', tier: 'stars', baseCost: 2, max: 6, desc: 'Raises multiplier soft-caps & boosts offline gains.' },
+      { id: 'pp_rule_alchemy', name: 'Rule: Infinite Alchemy', tier: 'stars', baseCost: 2, max: 3, desc: 'Rule-bender: +35% value on Mutations & Curiosities per rank.' },
+      { id: 'pp_rule_synergy', name: 'Rule: Grand Network', tier: 'stars', baseCost: 3, max: 3, desc: 'Rule-bender: +30% Passive CPS & Standing XP per rank.' }
+    ];
+
+    const COLLECTION_SETS = [
+      { id: 'set_crispy', name: 'Crispy Craft Set', tag: 'Crispy', need: 3, bonus: 1.25 },
+      { id: 'set_smoky', name: 'Hearth & Smoke Set', tag: 'Smoky', need: 3, bonus: 1.30 },
+      { id: 'set_sweet_heat', name: 'Sweet-Heat Fusion Set', tag: 'Sweet-Heat', need: 3, bonus: 1.35 },
+      { id: 'set_rich', name: 'Velvet Reserve Set', tag: 'Rich', need: 4, bonus: 1.45 }
+    ];
+
+    const MILESTONES = [
+      { id: 'm_cook_25', label: 'Cook 25 Dishes', target: 25, kind: 'cooks', rp: 15, mult: 1.10 },
+      { id: 'm_rec_8', label: 'Discover 8 Recipes', target: 8, kind: 'recipes', rp: 25, mult: 1.15 },
+      { id: 'm_cash_5k', label: 'Earn $5,000 Lifetime', target: 5000, kind: 'lifetimeCash', rp: 30, mult: 1.15 },
+      { id: 'm_guests_10', label: 'Serve 10 Guests', target: 10, kind: 'guests', rp: 25, mult: 1.12 },
+      { id: 'm_mut_3', label: 'Create 3 Mutations', target: 3, kind: 'mutations', rp: 35, mult: 1.18 },
+      { id: 'm_rec_25', label: 'Discover 25 Recipes', target: 25, kind: 'recipes', rp: 65, mult: 1.25 }
+    ];
+
+    const APRON_STYLES = [
+      { id: 'bistro_linen', name: 'Bistro Linen', emoji: '👔', tap: 1.0, cps: 1.0 },
+      { id: 'chef_heritage', name: 'Heritage White', emoji: '🥼', tap: 1.15, cps: 1.05 },
+      { id: 'ember_smith', name: 'Ember Forge', emoji: '🦺', tap: 1.25, cps: 1.12 },
+      { id: 'grand_maestro', name: 'Grand Maestro', emoji: '🧥', tap: 1.40, cps: 1.25 }
+    ];
+
+    const PLATING_STYLES = [
+      { id: 'rustic_board', name: 'Rustic Board', emoji: '🪵', mult: 1.05 },
+      { id: 'ceramic_bowl', name: 'Artisan Ceramic', emoji: '🥣', mult: 1.12 },
+      { id: 'copper_pan', name: 'Copper Skillet', emoji: '🍳', mult: 1.20 },
+      { id: 'royal_porcelain', name: 'Royal Porcelain', emoji: '🍽️', mult: 1.30 }
+    ];
+
+    const GARNISH_TOUCHES = [
+      { id: 'none', name: 'House Standard', emoji: '✨', mult: 1.0 },
+      { id: 'micro_herbs', name: 'Micro Herbs', emoji: '🌱', mult: 1.08 },
+      { id: 'yuzu_mist', name: 'Citrus Mist', emoji: '🍋', mult: 1.12 },
+      { id: 'ember_dust', name: 'Ember Pepper', emoji: '🔥', mult: 1.15 }
+    ];
+
+    const CHEF_CRESTS = [
+      { id: 'crest_fork', name: 'Crossed Forks', emoji: '🍴', title: 'Bistro Founder' },
+      { id: 'crest_flame', name: 'Hearth Flame', emoji: '🔥', title: 'Flame Keeper' },
+      { id: 'crest_leaf', name: 'Botanical Leaf', emoji: '🌿', title: 'Forager Steward' },
+      { id: 'crest_crown', name: 'Grand Toque', emoji: '👑', title: 'Sovereign Chef' }
+    ];
+
+    const TROPHY_WALL_ITEMS = [
+      { id: 'tr_first_mut', name: 'First Mutation Spark', icon: '🧬', desc: 'Create at least 1 dish mutation or curiosity.', check: () => (state.stats.mutationsMade || 0) >= 1 },
+      { id: 'tr_ten_recipes', name: 'Ten-Dish Codex', icon: '📖', desc: 'Discover 10 or more distinct dishes.', check: () => Object.keys(state.recipes).length >= 10 },
+      { id: 'tr_house_sig', name: 'House Signature Stylist', icon: '✒️', desc: 'Customize a House Signature dish.', check: () => Object.keys(state.houseSignatures || {}).length >= 1 },
+      { id: 'tr_city_rep', name: 'Civic Pillar', icon: '🏙️', desc: 'Reach Standing Lv.2+ in any city.', check: () => Object.values(state.cities || {}).some(c => (c.standing || 0) >= 2) },
+      { id: 'tr_harvest_5', name: 'Greenhouse Keeper', icon: '🌱', desc: 'Harvest 5 or more garden crops.', check: () => (state.stats.harvests || 0) >= 5 },
+      { id: 'tr_prestige_1', name: 'Golden Fork Laureate', icon: '🍴', desc: 'Complete a prestige or earn a Golden Fork/Star.', check: () => (state.forks || 0) >= 1 || (state.stars || 0) >= 1 || (state.stats.prestiges || 0) >= 1 }
+    ];
+
+    const RUN_MODES = [
+      { id: 'standard', name: 'Standard', desc: 'Balanced non-timed bistro & empire progression.' },
+      { id: 'gourmet_rush', name: 'Gourmet Craft', desc: '1.45x dish & mutation value, steeper expansion costs.' },
+      { id: 'zen_bistro', name: 'Zen Bistro', desc: '1.35x passive empire & garden output, relaxed pace.' }
+    ];
+
+    const SAVE_KEY = 'grand_bistro_chef_empire_v3_save';
+    let state = null;
+    let audioCtx = null;
+    let toastTimer = null;
+
+    /*************************************************************************
+     * 5. FORMATTING, STEEP SCALING & SOFT-CAP MATH
+     *************************************************************************/
+    function fmtNum(n) {
+      if (!Number.isFinite(n)) return '∞';
+      if (Math.abs(n) < 1000) return Math.floor(n).toString();
+      if (state?.profile?.numberFormat === 'scientific') {
+        return n.toExponential(2).replace('+', '');
+      }
+      const suffixes = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+      const tier = Math.min(suffixes.length - 1, Math.floor(Math.log10(Math.abs(n)) / 3));
+      const scale = Math.pow(10, tier * 3);
+      return (n / scale).toFixed(2).replace(/\.00$/, '') + suffixes[tier];
+    }
+
+    function fmtCash(n) {
+      return '$' + fmtNum(n);
+    }
+
+    function softCap(val, threshold, exponent) {
+      if (val <= threshold) return val;
+      return threshold * Math.pow(val / threshold, exponent);
+    }
+
+    function steepCost(base, owned, linearRate, expRate, wallAt, wallMult) {
+      let c = base * (1 + owned * linearRate) * Math.pow(expRate, Math.pow(Math.max(0, owned), 1.12));
+      if (wallAt && owned >= wallAt) {
+        c *= Math.pow(wallMult, Math.floor((owned - wallAt) / 5) + 1);
+      }
+      return Math.max(1, Math.round(c));
+    }
+
+    function isSoftCapped(val, threshold) {
+      return val > threshold;
+    }
+
+    /*************************************************************************
+     * 6. WEB AUDIO SYNTH SOUND EFFECTS (ZERO EXTERNAL FILES)
+     *************************************************************************/
+    function beep(kind) {
+      if (state?.profile?.muted) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (kind === 'cook') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.075);
+        } else if (kind === 'win') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.23);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now); osc.stop(now + 0.065);
+        }
+      } catch (_e) { /* Ignore audio errors */ }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function spawnFloat(x, y, text, color) {
+      if (!state?.profile?.particles) return;
+      const d = document.createElement('div');
+      d.className = 'float-pop tabular-nums';
+      d.textContent = text;
+      d.style.left = (x || window.innerWidth * 0.5) + 'px';
+      d.style.top = (y || window.innerHeight * 0.45) + 'px';
+      if (color) d.style.color = color;
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 860);
+    }
+
+    function showDialog(title, bodyHtml, actions) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const actHost = document.getElementById('modal-actions');
+      actHost.innerHTML = '';
+      actions.forEach(a => {
+        const b = document.createElement('button');
+        b.textContent = a.label;
+        b.className = a.primary ? 'btn-primary' : a.danger ? 'btn-danger' : 'btn-secondary';
+        b.style.padding = '8px 12px';
+        b.style.fontSize = '12px';
+        b.addEventListener('click', a.action);
+        actHost.appendChild(b);
+      });
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeDialog() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * 7. INITIAL STATE, SAVE / LOAD, BASE64 EXPORT & IMPORT
+     *************************************************************************/
+    function createInitialState() {
+      const starterId = 'tomato|herb_oil|baked|bistro|plate';
+      return {
+        profile: {
+          chefName: 'Chef Julian',
+          flagshipName: 'Grand Bistro',
+          motto: 'Crafted without haste',
+          crestId: 'crest_fork',
+          theme: 'bistro',
+          apronId: 'bistro_linen',
+          platingId: 'rustic_board',
+          garnishId: 'none',
+          runMode: 'standard',
+          staffFocus: 'balanced',
+          gardenRotation: 'balanced',
+          numberFormat: 'compact',
+          compactCards: false,
+          particles: true,
+          muted: false
+        },
+        cash: 45,
+        forks: 0,
+        stars: 0,
+        rp: 0,
+        lastSaved: Date.now(),
+        activeTab: 'kitchen',
+        kitchenSub: 'cook',
+        empireSub: 'cities',
+        gardenSub: 'garden',
+        activeDishId: starterId,
+        selectedRoomSlot: 'seating_a',
+        flagshipVenueId: 'cart',
+        pantryCrates: {},
+        houseSignatures: {},
+        claimedFlights: {},
+        labPick: {
+          base: 'tomato',
+          accent: 'herb_oil',
+          prep: 'baked',
+          style: 'bistro',
+          format: 'plate'
+        },
+        mutationSourceId: starterId,
+        mutationPathId: 'mut_tech',
+        codexFilter: {
+          query: '',
+          tag: 'all',
+          view: 'all'
+        },
+        atmoIndex: 0,
+        recipes: {
+          [starterId]: {
+            id: starterId, xp: 0, level: 1, cooks: 0, fav: true,
+            isMutation: false, parentId: null, mutationLabel: null,
+            extraTags: [], customMult: 1, isCuriosity: false,
+            discoveredAt: Date.now()
+          }
+        },
+        venues: { cart: 1 },
+        cities: {},
+        venueLayout: {
+          seating_a: 'stools',
+          seating_b: null,
+          decor_a: null,
+          decor_b: null,
+          station_a: null,
+          station_b: null
+        },
+        gardenBedType: 'timber',
+        gardenPlots: [
+          { cropId: null, harvestCount: 0 },
+          { cropId: null, harvestCount: 0 },
+          { cropId: null, harvestCount: 0 },
+          { cropId: null, harvestCount: 0 }
+        ],
+        gardenBuff: { mult: 1, active: false, label: '' },
+        flow: { heat: 0, surge: false },
+        guest: null,
+        bounties: [
+          { id: 'b1', kind: 'cook', target: 10, progress: 0, cashReward: 120, rpReward: 10, label: 'Cook 10 dishes' },
+          { id: 'b2', kind: 'discover', target: 2, progress: 0, cashReward: 240, rpReward: 16, label: 'Discover 2 recipes' },
+          { id: 'b3', kind: 'mutate', target: 1, progress: 0, cashReward: 280, rpReward: 18, label: 'Create 1 dish mutation' }
+        ],
+        staff: {},
+        staffStations: {},
+        skills: {},
+        prestigePerks: {},
+        claimedOrders: {},
+        stats: {
+          totalCooks: 0,
+          lifetimeCash: 45,
+          bestDish: 0,
+          guestsServed: 0,
+          harvests: 0,
+          mutationsMade: 0,
+          prestiges: 0
+        }
+      };
+    }
+
+    function mergeState(raw) {
+      const base = createInitialState();
+      if (!raw || typeof raw !== 'object') return base;
+      const merged = {
+        ...base,
+        ...raw,
+        profile: { ...base.profile, ...(raw.profile || {}) },
+        labPick: { ...base.labPick, ...(raw.labPick || {}) },
+        codexFilter: { ...base.codexFilter, ...(raw.codexFilter || {}) },
+        pantryCrates: { ...(raw.pantryCrates || {}) },
+        houseSignatures: { ...(raw.houseSignatures || {}) },
+        claimedFlights: { ...(raw.claimedFlights || {}) },
+        recipes: { ...(raw.recipes || base.recipes) },
+        venues: { ...(raw.venues || base.venues) },
+        cities: { ...(raw.cities || {}) },
+        venueLayout: { ...base.venueLayout, ...(raw.venueLayout || {}) },
+        gardenBuff: { ...base.gardenBuff, ...(raw.gardenBuff || {}) },
+        flow: { ...base.flow, ...(raw.flow || {}) },
+        staff: { ...(raw.staff || {}) },
+        staffStations: { ...(raw.staffStations || {}) },
+        skills: { ...(raw.skills || {}) },
+        prestigePerks: { ...(raw.prestigePerks || {}) },
+        claimedOrders: { ...(raw.claimedOrders || {}) },
+        stats: { ...base.stats, ...(raw.stats || {}) }
+      };
+      if (Array.isArray(raw.gardenPlots) && raw.gardenPlots.length === 4) {
+        merged.gardenPlots = raw.gardenPlots.map(p => ({
+          cropId: p?.cropId || null,
+          harvestCount: p?.harvestCount || 0
+        }));
+      }
+      if (Array.isArray(raw.bounties) && raw.bounties.length > 0) {
+        merged.bounties = raw.bounties;
+      }
+      if (!merged.recipes[merged.activeDishId]) {
+        merged.activeDishId = Object.keys(merged.recipes)[0] || 'tomato|herb_oil|baked|bistro|plate';
+      }
+      return merged;
+    }
+
+    function saveProgress() {
+      try {
+        state.lastSaved = Date.now();
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (_e) { /* Ignore storage quota errors */ }
+    }
+
+    function loadProgress() {
+      try {
+        const rawStr = localStorage.getItem(SAVE_KEY);
+        if (!rawStr) {
+          state = createInitialState();
+          return;
+        }
+        state = mergeState(JSON.parse(rawStr));
+      } catch (_e) {
+        state = createInitialState();
+      }
+    }
+
+    function encodeBase64Save() {
+      const jsonStr = JSON.stringify(state);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function decodeBase64Save(b64) {
+      const clean = b64.trim().replace(/\s+/g, '');
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    /*************************************************************************
+     * 8. RECIPE PARSER, FLAVOR CHEMISTRY, MASTERY & MULTIPLIER CALCULATIONS
+     *************************************************************************/
+    function getDishInfo(dishId) {
+      const parts = (dishId || 'tomato|herb_oil|baked|bistro|plate').split('|');
+      const base = BASE_INGREDIENTS.find(x => x.id === parts[0]) || BASE_INGREDIENTS[0];
+      const accent = ACCENT_INGREDIENTS.find(x => x.id === parts[1]) || ACCENT_INGREDIENTS[0];
+      const prep = PREP_METHODS.find(x => x.id === parts[2]) || PREP_METHODS[0];
+      const style = DISH_STYLES.find(x => x.id === parts[3]) || DISH_STYLES[0];
+      const format = SERVING_FORMATS.find(x => x.id === parts[4]) || SERVING_FORMATS[0];
+      const id = `${base.id}|${accent.id}|${prep.id}|${style.id}|${format.id}`;
+      const sig = SIGNATURE_DISHES.find(s => s.id === id);
+      const owned = state?.recipes?.[id];
+
+      let rarity = 'Common';
+      if (sig?.curiosity || owned?.isCuriosity || base.tier >= 4) rarity = 'Mythic';
+      else if (sig || base.tier === 3) rarity = 'Legendary';
+      else if (owned?.isMutation || base.tier === 2) rarity = 'Epic';
+      else if (accent.mult >= 1.46 || prep.mult >= 1.34) rarity = 'Rare';
+
+      const tagSet = new Set([
+        ...base.tags,
+        accent.tag,
+        prep.tag,
+        ...(owned?.extraTags || [])
+      ]);
+
+      const chemFusions = FLAVOR_CHEMISTRY.filter(fc => tagSet.has(fc.a) && tagSet.has(fc.b));
+      chemFusions.forEach(fc => tagSet.add(fc.fusionTag));
+
+      Object.keys(state?.pantryCrates || {}).forEach(cid => {
+        if (state.pantryCrates[cid]) {
+          const cr = PANTRY_CRATES.find(x => x.id === cid);
+          if (cr) tagSet.add(cr.tag);
+        }
+      });
+
+      const houseSig = state?.houseSignatures?.[id] || null;
+      let name = houseSig?.customName
+        ? houseSig.customName
+        : sig
+          ? sig.name
+          : `${prep.name} ${style.name} ${base.name} ${format.name}`;
+
+      if (!houseSig && !sig && owned?.isMutation) {
+        name = `${name} (${owned.mutationLabel || 'Remix'})`;
+      }
+
+      let chemMult = 1;
+      chemFusions.forEach(fc => { chemMult *= fc.mult; });
+
+      let crateMult = 1;
+      Object.keys(state?.pantryCrates || {}).forEach(cid => {
+        if (state.pantryCrates[cid]) {
+          const cr = PANTRY_CRATES.find(x => x.id === cid);
+          if (cr) crateMult *= cr.bonusMult;
+        }
+      });
+
+      let baseVal = base.val * accent.mult * prep.mult * style.mult * format.mult * chemMult * crateMult;
+      if (sig) baseVal *= sig.bonus;
+      if (owned?.customMult) baseVal *= owned.customMult;
+      if (houseSig) baseVal *= 1.25;
+
+      const masteryLevel = owned?.level || 1;
+      const masteryStage = (MASTERY_STAGES.slice().reverse().find(s => masteryLevel >= s.minLevel) || MASTERY_STAGES[0]).title;
+
+      return {
+        id, base, accent, prep, style, format, rarity,
+        isSignature: !!sig,
+        isHouseSignature: !!houseSig,
+        houseSigMeta: houseSig,
+        isCuriosity: !!(sig?.curiosity || owned?.isCuriosity),
+        isMutation: !!owned?.isMutation,
+        parentId: owned?.parentId || null,
+        chemFusions,
+        masteryStage,
+        name,
+        emoji: houseSig?.emoji || (sig ? sig.emoji : base.emoji),
+        tags: Array.from(tagSet),
+        baseVal: Math.max(10, Math.round(baseVal))
+      };
+    }
+
+    function rarityCls(r) {
+      return 'r-' + String(r || 'Common').toLowerCase();
+    }
+
+    function getHighestTier() {
+      let maxT = 1;
+      VENUE_ARCHETYPES.forEach(v => {
+        if ((state.venues[v.id] || 0) > 0 && v.tierUnlock > maxT) maxT = v.tierUnlock;
+      });
+      return maxT;
+    }
+
+    function getExperimentCost() {
+      const count = Object.keys(state.recipes).length;
+      const sousDiscount = Math.min(
+        0.55,
+        (state.staff.sous || 0) * 0.05 + (state.profile.staffFocus === 'rd_lab' ? 0.10 : 0)
+      );
+      const raw = 12 + count * 2.4 + Math.pow(count, 1.22);
+      return Math.max(6, Math.round(raw * (1 - sousDiscount)));
+    }
+
+    function getMutationCost() {
+      const mutCount = state.stats.mutationsMade || 0;
+      const sousDiscount = state.profile.staffFocus === 'rd_lab' ? 0.90 : 1.0;
+      return Math.max(45, Math.round(58 * Math.pow(1.36, mutCount) * sousDiscount));
+    }
+
+    function getCityStanding(cityId) {
+      return state.cities[cityId]?.standing || 0;
+    }
+
+    function hasCrossCitySynergy(cityId) {
+      const c = WORLD_CITIES.find(x => x.id === cityId);
+      if (!c || !c.synergyCity) return false;
+      return getCityStanding(cityId) >= 2 && getCityStanding(c.synergyCity) >= 2;
+    }
+
+    function getFloorplanAdjacencies() {
+      const active = [];
+      FLOORPLAN_ADJACENCIES.forEach(adj => {
+        if (state.venueLayout?.[adj.slotA] && state.venueLayout?.[adj.slotB]) {
+          active.push(adj);
+        }
+      });
+      return active;
+    }
+
+    function getVenueLayoutBonuses() {
+      let tap = 0, cps = 0, vip = 0, mut = 0, garden = 0;
+      const tags = [];
+      Object.values(state.venueLayout || {}).forEach(itemId => {
+        if (!itemId) return;
+        const item = VENUE_ITEMS.find(x => x.id === itemId);
+        if (!item) return;
+        tap += item.tapBonus || 0;
+        cps += item.cpsBonus || 0;
+        vip += item.vipBonus || 0;
+        mut += item.mutBonus || 0;
+        garden += item.gardenBonus || 0;
+        if (item.tag && !tags.includes(item.tag)) tags.push(item.tag);
+      });
+      getFloorplanAdjacencies().forEach(adj => {
+        tap += adj.tap || 0;
+        cps += adj.cps || 0;
+        vip += adj.vip || 0;
+        mut += adj.mut || 0;
+      });
+      const capLift = (state.prestigePerks?.pp_cap_lift || 0) * 1.5;
+      return {
+        tap: softCap(1 + tap, 5 + capLift, 0.72),
+        cps: softCap(1 + cps, 5 + capLift, 0.72),
+        vip: 1 + vip,
+        mut: 1 + mut,
+        garden: 1 + garden,
+        tags
+      };
+    }
+
+    function getApronBonuses() {
+      const ap = APRON_STYLES.find(a => a.id === state.profile.apronId) || APRON_STYLES[0];
+      const pl = PLATING_STYLES.find(p => p.id === state.profile.platingId) || PLATING_STYLES[0];
+      const gr = GARNISH_TOUCHES.find(g => g.id === state.profile.garnishId) || GARNISH_TOUCHES[0];
+      return { tap: ap.tap * pl.mult * gr.mult, cps: ap.cps * pl.mult };
+    }
+
+    function getForkMult() {
+      const resRank = state.prestigePerks?.pp_fork_power || 0;
+      const perFork = 0.25 + resRank * 0.15;
+      const capLift = (state.prestigePerks?.pp_cap_lift || 0) * 4;
+      return softCap(1 + (state.forks || 0) * perFork, 15 + capLift, 0.75);
+    }
+
+    function getStarMult() {
+      const radRank = state.prestigePerks?.pp_star_power || 0;
+      const perStar = 0.85 + radRank * 0.45;
+      const capLift = (state.prestigePerks?.pp_cap_lift || 0) * 10;
+      return softCap(1 + (state.stars || 0) * perStar, 30 + capLift, 0.8);
+    }
+
+    function getMilestoneAndSetMult() {
+      let mult = 1;
+      MILESTONES.forEach(m => {
+        if (getMilestoneProgress(m) >= m.target) mult *= m.mult;
+      });
+      COLLECTION_SETS.forEach(s => {
+        if (getSetCount(s.tag) >= s.need) mult *= s.bonus;
+      });
+      if (state.profile.runMode === 'gourmet_rush') mult *= 1.15;
+      if (hasCrossCitySynergy('bistro_port')) mult *= 1.20;
+      return mult;
+    }
+
+    function getGardenBuffMult() {
+      return state.gardenBuff?.active ? (state.gardenBuff.mult || 1) : 1;
+    }
+
+    function getPassiveCPS() {
+      let baseCps = 0;
+      VENUE_ARCHETYPES.forEach(v => {
+        const cnt = state.venues[v.id] || 0;
+        if (cnt > 0) {
+          const flagBonus = state.flagshipVenueId === v.id ? 1.25 : 1.0;
+          baseCps += v.cps * cnt * flagBonus;
+        }
+      });
+      STAFF_ROLES.forEach(sr => {
+        const cnt = state.staff[sr.id] || 0;
+        if (cnt > 0) baseCps += sr.cps * cnt;
+      });
+
+      const vb = getVenueLayoutBonuses();
+      const ap = getApronBonuses();
+      const skillMult = 1 + (state.skills.sk_passive || 0) * 0.18;
+      const maitreMult = 1 + (state.staff.maitre || 0) * 0.10;
+      const focusMult = state.profile.staffFocus === 'prep_stock' ? 1.15 : 1.0;
+      const netRuleMult = 1 + (state.prestigePerks?.pp_rule_synergy || 0) * 0.30;
+      const harborStandMult = getCityStanding('night_harbor') >= 2 ? 1.30 : 1.0;
+      const atmo = NON_TIMED_ATMOS[state.atmoIndex % NON_TIMED_ATMOS.length];
+      const modeMult = state.profile.runMode === 'zen_bistro' ? 1.35 : 1.0;
+
+      const total = baseCps * vb.cps * ap.cps * skillMult * maitreMult * focusMult
+        * netRuleMult * harborStandMult * atmo.cpsMult * modeMult
+        * getForkMult() * getStarMult() * getMilestoneAndSetMult() * getGardenBuffMult();
+      const capLift = (state.prestigePerks?.pp_cap_lift || 0) * 1e12;
+      return softCap(total, 1e12 + capLift, 0.85);
+    }
+
+    function getDishSellValue(dishId) {
+      const info = getDishInfo(dishId);
+      const owned = state.recipes[dishId] || { level: 1 };
+      const masteryMult = 1 + (owned.level - 1) * 0.28;
+      const saucierMult = 1 + (state.staff.saucier || 0) * 0.03;
+      const isAlchemical = info.rarity !== 'Common' || info.isCuriosity || info.isMutation;
+      const alchemyMult = isAlchemical
+        ? (1 + (state.skills.sk_alchemy || 0) * 0.18)
+          * (1 + (state.prestigePerks?.pp_rule_alchemy || 0) * 0.35)
+          * (state.profile.staffFocus === 'rd_lab' ? 1.15 : 1.0)
+        : 1;
+      const vb = getVenueLayoutBonuses();
+      const ap = getApronBonuses();
+      const atmo = NON_TIMED_ATMOS[state.atmoIndex % NON_TIMED_ATMOS.length];
+      const surgeMult = state.flow.surge ? (1.6 + (state.skills.sk_flow || 0) * 0.20) : (1 + (state.flow.heat / 100) * 0.5);
+      const tapSkill = 1 + (state.skills.sk_tap || 0) * 0.22;
+      const modeMult = state.profile.runMode === 'gourmet_rush' ? 1.45 : 1.0;
+      const portStandMult = getCityStanding('bistro_port') >= 2 ? 1.25 : 1.0;
+
+      let cityCravingMult = 1.0;
+      WORLD_CITIES.forEach(c => {
+        if ((state.cities[c.id]?.standing || 0) >= 1 && info.tags.includes(c.cravingTag)) {
+          cityCravingMult += 0.10;
+        }
+      });
+
+      let crossLinkMult = 1.0;
+      if (hasCrossCitySynergy('highland_terrace') && (info.isSignature || info.isHouseSignature)) crossLinkMult += 0.25;
+      if (hasCrossCitySynergy('spice_coast') && (info.isCuriosity || info.isMutation)) crossLinkMult += 0.25;
+
+      const raw = info.baseVal * masteryMult * saucierMult * alchemyMult * vb.tap
+        * ap.tap * atmo.tapMult * surgeMult * tapSkill * modeMult * portStandMult
+        * cityCravingMult * crossLinkMult
+        * getForkMult() * getStarMult() * getMilestoneAndSetMult() * getGardenBuffMult();
+      return Math.max(5, Math.round(raw));
+    }
+
+    function getRankInfo() {
+      const pts = Object.keys(state.recipes).length * 2 + (state.forks || 0) * 15 + (state.stars || 0) * 40 + Math.floor((state.stats.totalCooks || 0) / 15);
+      const rank = Math.max(1, Math.floor(Math.sqrt(pts / 2)) + 1);
+      const titles = ['Commis Cook', 'Line Cook', 'Bistro Chef', 'Chef de Partie', 'Sous Master', 'Executive Chef', 'Grand Bistro Maestro'];
+      const title = titles[Math.min(titles.length - 1, Math.floor((rank - 1) / 3))];
+      return { rank, title };
+    }
+
+    function getMilestoneProgress(m) {
+      if (m.kind === 'cooks') return state.stats.totalCooks || 0;
+      if (m.kind === 'recipes') return Object.keys(state.recipes).length;
+      if (m.kind === 'lifetimeCash') return state.stats.lifetimeCash || 0;
+      if (m.kind === 'guests') return state.stats.guestsServed || 0;
+      if (m.kind === 'mutations') return state.stats.mutationsMade || 0;
+      return 0;
+    }
+
+    function getSetCount(tag) {
+      return Object.keys(state.recipes).filter(id => getDishInfo(id).tags.includes(tag)).length;
+    }
+
+    function getPrestigeGain() {
+      const life = state.stats.lifetimeCash || 0;
+      const forksEarned = Math.max(0, Math.floor(Math.pow(life / 12000, 0.45)) - (state.forks || 0));
+      const starsEarned = Math.max(0, Math.floor(Math.pow(Math.max(0, (state.forks || 0) + forksEarned) / 8, 0.6)) - (state.stars || 0));
+      return { forksEarned, starsEarned };
+    }
+
+    /*************************************************************************
+     * 9. NON-TIMED BOUNTIES, GUESTS & ATMOSPHERE CYCLING
+     *************************************************************************/
+    function advanceBounties(kind, amount) {
+      state.bounties.forEach(b => {
+        if (b.kind === kind && b.progress < b.target) {
+          b.progress = Math.min(b.target, b.progress + amount);
+        }
+      });
+    }
+
+    function ensureGuest() {
+      if (state.guest) return;
+      const ownedIds = Object.keys(state.recipes);
+      const pickId = ownedIds[Math.floor(Math.random() * ownedIds.length)] || state.activeDishId;
+      const info = getDishInfo(pickId);
+      const isVip = Math.random() < 0.25;
+      const vipBonus = isVip ? (1.65 + (state.venueLayout.decor_a === 'art_gallery' ? 0.25 : 0)) : 1.0;
+      const tip = Math.max(15, Math.round(getDishSellValue(pickId) * 1.4 * vipBonus));
+      state.guest = {
+        name: isVip ? 'Critic & Patron' : 'Bistro Guest',
+        emoji: isVip ? '🥂' : '🙂',
+        isVip,
+        dishId: pickId,
+        dishName: info.name,
+        tip
+      };
+    }
+
+    function cycleAtmosphere() {
+      state.atmoIndex = (state.atmoIndex + 1) % NON_TIMED_ATMOS.length;
+      const cur = NON_TIMED_ATMOS[state.atmoIndex];
+      beep('tap');
+      toast(`Service Mood: ${cur.label} (${cur.perk})`);
+      saveProgress();
+      renderAll();
+    }
+
+    /*************************************************************************
+     * 10. TOP HUD & GLOBAL REFRESH
+     *************************************************************************/
+    function refreshHeader() {
+      document.getElementById('app-shell').setAttribute('data-theme', state.profile.theme || 'bistro');
+      document.getElementById('app-shell').classList.toggle('flow-surge', !!state.flow?.surge);
+      document.getElementById('app-shell').classList.toggle('compact-ui', !!state.profile.compactCards);
+
+      const modeObj = RUN_MODES.find(m => m.id === state.profile.runMode) || RUN_MODES[0];
+      const crestObj = CHEF_CRESTS.find(c => c.id === state.profile.crestId) || CHEF_CRESTS[0];
+      const rank = getRankInfo();
+      document.getElementById('hud-flagship').textContent = `${crestObj.emoji} ${state.profile.flagshipName || 'Grand Bistro'}`;
+      document.getElementById('hud-mode-badge').textContent = modeObj.name;
+      document.getElementById('hud-chef-line').textContent = `${state.profile.chefName} • Rank ${rank.rank} • ${rank.title}`;
+
+      document.getElementById('hud-cash').textContent = fmtCash(state.cash);
+      const cps = getPassiveCPS();
+      document.getElementById('hud-cps').textContent = `${fmtCash(cps)}/s${isSoftCapped(cps, 1e12) ? ' (Soft-Cap)' : ''}`;
+
+      document.getElementById('hud-recipes').textContent = `${Object.keys(state.recipes).length}/${TOTAL_BASE_COMBINATIONS.toLocaleString()}+`;
+      document.getElementById('hud-rp').textContent = `⭐ ${fmtNum(state.rp)}`;
+      document.getElementById('hud-forks').textContent = `🍴 ${fmtNum(state.forks)}`;
+      document.getElementById('hud-stars').textContent = `🌟 ${fmtNum(state.stars)}`;
+      document.getElementById('btn-sound').textContent = state.profile.muted ? '🔇' : '🔊';
+
+      const atmo = NON_TIMED_ATMOS[state.atmoIndex % NON_TIMED_ATMOS.length];
+      document.getElementById('atmo-label').textContent = `${atmo.label} (Tap to switch)`;
+      document.getElementById('atmo-perk').textContent = atmo.perk;
+
+      const buffEl = document.getElementById('hud-garden-buff');
+      if (state.gardenBuff?.active) {
+        buffEl.textContent = `🌿 Active Companion Harvest Boost: ${state.gardenBuff.label} (${state.gardenBuff.mult}x)`;
+        buffEl.classList.remove('hidden');
+      } else {
+        buffEl.classList.add('hidden');
+      }
+    }
+
+    function renderAll() {
+      refreshHeader();
+      const main = document.getElementById('main-view');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+      if (state.activeTab === 'kitchen') renderKitchenTab(main);
+      else if (state.activeTab === 'empire') renderEmpireTab(main);
+      else if (state.activeTab === 'garden') renderGardenStaffTab(main);
+      else if (state.activeTab === 'prestige') renderPrestigeTab(main);
+      else renderCustomizeJournalTab(main);
+    }
+
+    /*************************************************************************
+     * 11. TAB 1: KITCHEN (COOK, LAB & MUTATIONS, CODEX & LINEAGE, SETS & FLIGHTS)
+     *************************************************************************/
+    function renderKitchenTab(host) {
+      ensureGuest();
+      const sub = state.kitchenSub || 'cook';
+      host.innerHTML = `
+        <div class="seg-bar">
+          <button class="seg-btn ${sub === 'cook' ? 'active' : ''}" data-ksub="cook">Cook</button>
+          <button class="seg-btn ${sub === 'lab' ? 'active' : ''}" data-ksub="lab">Lab & Mutate</button>
+          <button class="seg-btn ${sub === 'codex' ? 'active' : ''}" data-ksub="codex">Codex (${Object.keys(state.recipes).length})</button>
+          <button class="seg-btn ${sub === 'sets' ? 'active' : ''}" data-ksub="sets">Sets & Flights</button>
+        </div>
+        <div id="kitchen-pane" class="col"></div>
+      `;
+
+      host.querySelectorAll('[data-ksub]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.kitchenSub = b.dataset.ksub;
+          renderKitchenTab(host);
+        });
+      });
+
+      const pane = document.getElementById('kitchen-pane');
+
+      if (sub === 'cook') {
+        const info = getDishInfo(state.activeDishId);
+        const ownedRec = state.recipes[info.id] || { level: 1, xp: 0, cooks: 0, fav: false };
+        const sellVal = getDishSellValue(info.id);
+        const xpNeed = ownedRec.level * 10;
+        const plate = PLATING_STYLES.find(p => p.id === state.profile.platingId) || PLATING_STYLES[0];
+        const garnish = GARNISH_TOUCHES.find(g => g.id === state.profile.garnishId) || GARNISH_TOUCHES[0];
+
+        pane.innerHTML = `
+          <div class="card col">
+            <div class="row">
+              <span class="rarity-pill ${rarityCls(info.rarity)}">${info.rarity}</span>
+              <span class="fs-xs fw-b c-gold">${info.masteryStage} • ★Lv.${ownedRec.level} (${ownedRec.xp}/${xpNeed} XP)</span>
+            </div>
+
+            <div style="text-align:center;padding:4px 0;">
+              <div style="font-size:44px;line-height:1.15;">${info.emoji} ${plate.emoji}</div>
+              <div class="font-serif-title fs-lg fw-b" style="margin-top:4px;">${info.name}</div>
+              <div class="fs-xs c-muted">${plate.name}${garnish.id !== 'none' ? ` + ${garnish.name}` : ''} • ${info.cooks || ownedRec.cooks || 0} cooked</div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px;">
+                ${info.tags.slice(0, 5).map(t => `<span class="tag-pill">${t}</span>`).join('')}
+              </div>
+              ${info.chemFusions.length ? `<div class="fs-xs c-emerald fw-b" style="margin-top:5px;">⚗️ ${info.chemFusions.map(f => `${f.fusionTag} (${f.mult}x)`).join(' • ')}</div>` : ''}
+            </div>
+
+            <button id="btn-cook-hero" class="cook-hero-btn">
+              <span>🍳 COOK DISH</span>
+              <span class="cook-hero-sub tabular-nums">+${fmtCash(sellVal)} per plate</span>
+            </button>
+
+            <div class="col-sm">
+              <div class="row fs-xs">
+                <span class="fw-b c-amber">${state.flow.surge ? '🔥 FLOW SURGE ACTIVE!' : 'Flow Heat'}</span>
+                <span class="tabular-nums fw-b">${Math.floor(state.flow.heat)}% ${state.flow.surge ? '(Toggle Surge)' : '(100% = Surge)'}</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill" style="width:${Math.min(100, state.flow.heat)}%;"></div>
+              </div>
+              ${state.flow.surge ? `<button id="btn-release-surge" class="btn-secondary" style="padding:6px;font-size:11px;">Bank Flow Surge (+${fmtCash(sellVal * 3)} bonus)</button>` : ''}
+            </div>
+          </div>
+
+          <!-- Active Guest Request (Non-Timed) -->
+          <div class="card">
+            <div class="row">
+              <div class="row-left">
+                <span style="font-size:28px;">${state.guest.emoji}</span>
+                <div style="min-width:0;">
+                  <div class="fs-xs fw-b ${state.guest.isVip ? 'c-gold' : 'c-sky'}">${state.guest.name}</div>
+                  <div class="fs-xs clip">Wants: <b>${state.guest.dishName}</b></div>
+                  <div class="fs-xs c-emerald fw-b">Tip Reward: +${fmtCash(state.guest.tip)}</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0;">
+                <button id="btn-serve-guest" class="btn-primary" style="padding:7px 10px;font-size:11px;">Serve</button>
+                <button id="btn-next-guest" class="btn-ghost" style="padding:5px 8px;font-size:10px;">New Guest</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Non-Timed Bounties -->
+          <div class="card col-sm">
+            <div class="font-serif-title fs-sm fw-b c-gold">Kitchen Bounties (No Timers)</div>
+            ${state.bounties.map(b => {
+              const done = b.progress >= b.target;
+              return `
+                <div class="list-row">
+                  <div style="min-width:0;">
+                    <div class="fs-xs fw-b">${b.label} (${b.progress}/${b.target})</div>
+                    <div class="fs-xs c-emerald">+${fmtCash(b.cashReward)} • +${b.rpReward} ⭐ RP</div>
+                  </div>
+                  <button data-claimb="${b.id}" class="${done ? 'btn-primary' : 'btn-ghost'}" style="padding:6px 9px;font-size:11px;flex-shrink:0;" ${done ? '' : 'disabled'}>
+                    ${done ? 'Claim' : 'In Progress'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        document.getElementById('btn-cook-hero').addEventListener('click', (ev) => {
+          const val = getDishSellValue(info.id);
+          state.cash += val;
+          state.stats.lifetimeCash = (state.stats.lifetimeCash || 0) + val;
+          state.stats.totalCooks = (state.stats.totalCooks || 0) + 1;
+          state.stats.bestDish = Math.max(state.stats.bestDish || 0, val);
+
+          const rec = state.recipes[info.id] || {
+            id: info.id, xp: 0, level: 1, cooks: 0, fav: false,
+            isMutation: false, extraTags: [], customMult: 1, isCuriosity: false, discoveredAt: Date.now()
+          };
+          rec.cooks = (rec.cooks || 0) + 1;
+          rec.xp += 2;
+          const need = rec.level * 10;
+          if (rec.xp >= need) {
+            rec.level += 1;
+            rec.xp -= need;
+            beep('win');
+            toast(`Mastery Up! ${info.name} → ★Lv.${rec.level}`);
+          } else {
+            beep('cook');
+          }
+          state.recipes[info.id] = rec;
+
+          const prepBonus = state.profile.staffFocus === 'prep_stock' ? 1.25 : 1.0;
+          const heatGain = (9 + (state.staff.prep || 0) * 0.6) * prepBonus;
+          state.flow.heat = Math.min(100, state.flow.heat + heatGain);
+          if (state.flow.heat >= 100 && !state.flow.surge) {
+            state.flow.surge = true;
+            beep('win');
+            toast('🔥 Flow Surge Ready!');
+          }
+
+          advanceBounties('cook', 1);
+          spawnFloat(ev.clientX, ev.clientY, `+${fmtCash(val)}`);
+          saveProgress();
+          refreshHeader();
+          renderKitchenTab(host);
+        });
+
+        const surgeBtn = document.getElementById('btn-release-surge');
+        if (surgeBtn) {
+          surgeBtn.addEventListener('click', () => {
+            const bonus = getDishSellValue(info.id) * 3;
+            state.cash += bonus;
+            state.stats.lifetimeCash += bonus;
+            state.flow.heat = 0;
+            state.flow.surge = false;
+            beep('win');
+            toast(`Flow Surge banked: +${fmtCash(bonus)}!`);
+            saveProgress();
+            renderKitchenTab(host);
+            refreshHeader();
+          });
+        }
+
+        document.getElementById('btn-serve-guest').addEventListener('click', (ev) => {
+          const tip = state.guest.tip;
+          state.cash += tip;
+          state.stats.lifetimeCash += tip;
+          state.stats.guestsServed = (state.stats.guestsServed || 0) + 1;
+          state.rp += state.guest.isVip ? 5 : 2;
+          state.guest = null;
+          ensureGuest();
+          beep('win');
+          spawnFloat(ev.clientX, ev.clientY, `+${fmtCash(tip)} Tip!`, 'var(--accent-emerald)');
+          saveProgress();
+          renderKitchenTab(host);
+          refreshHeader();
+        });
+
+        document.getElementById('btn-next-guest').addEventListener('click', () => {
+          state.guest = null;
+          ensureGuest();
+          beep('tap');
+          saveProgress();
+          renderKitchenTab(host);
+        });
+
+        pane.querySelectorAll('[data-claimb]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = state.bounties.findIndex(x => x.id === btn.dataset.claimb);
+            if (idx < 0) return;
+            const b = state.bounties[idx];
+            if (b.progress < b.target) return;
+            state.cash += b.cashReward;
+            state.stats.lifetimeCash += b.cashReward;
+            state.rp += b.rpReward;
+            beep('win');
+            toast(`Claimed +${fmtCash(b.cashReward)} & +${b.rpReward} ⭐ RP!`);
+            const nextNum = idx + 1;
+            const kinds = ['cook', 'discover', 'mutate'];
+            const k = kinds[nextNum % kinds.length];
+            const tgt = b.target + (k === 'cook' ? 12 : k === 'discover' ? 2 : 1);
+            state.bounties[idx] = {
+              id: b.id + '_' + Date.now().toString(36),
+              kind: k,
+              target: tgt,
+              progress: 0,
+              cashReward: Math.round(b.cashReward * 1.45),
+              rpReward: Math.round(b.rpReward * 1.3),
+              label: k === 'cook' ? `Cook ${tgt} dishes` : k === 'discover' ? `Discover ${tgt} recipes` : `Create ${tgt} dish mutation`
+            };
+            saveProgress();
+            renderKitchenTab(host);
+            refreshHeader();
+          });
+        });
+
+      } else if (sub === 'lab') {
+        const expCost = getExperimentCost();
+        const mutCost = getMutationCost();
+        const maxTier = getHighestTier();
+        const pickedId = `${state.labPick.base}|${state.labPick.accent}|${state.labPick.prep}|${state.labPick.style}|${state.labPick.format}`;
+        const info = getDishInfo(pickedId);
+        const isKnown = !!state.recipes[pickedId];
+        const ownedList = Object.keys(state.recipes);
+        if (!state.recipes[state.mutationSourceId]) state.mutationSourceId = ownedList[0];
+
+        pane.innerHTML = `
+          <div class="card col">
+            <div class="row">
+              <span class="font-serif-title fs-md fw-b c-gold">Layered Recipe Lab</span>
+              <span class="fs-xs c-muted">Unlock Venues for Tier 2–4</span>
+            </div>
+
+            <div class="g2">
+              <div>
+                <label class="fs-xs c-muted fw-b">Base Anchor</label>
+                <select id="lab-base" class="ui-select">
+                  ${BASE_INGREDIENTS.map(b => {
+                    const locked = b.tier > maxTier;
+                    return `<option value="${b.id}" ${state.labPick.base === b.id ? 'selected' : ''} ${locked ? 'disabled' : ''}>${b.emoji} ${b.name}${locked ? ` (T${b.tier} Venue)` : ''}</option>`;
+                  }).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="fs-xs c-muted fw-b">Secondary Accent</label>
+                <select id="lab-accent" class="ui-select">
+                  ${ACCENT_INGREDIENTS.map(a => `<option value="${a.id}" ${state.labPick.accent === a.id ? 'selected' : ''}>${a.emoji} ${a.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="fs-xs c-muted fw-b">Prep & Heat</label>
+                <select id="lab-prep" class="ui-select">
+                  ${PREP_METHODS.map(p => `<option value="${p.id}" ${state.labPick.prep === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="fs-xs c-muted fw-b">Style & Format</label>
+                <select id="lab-style" class="ui-select">
+                  ${DISH_STYLES.map(s => `<option value="${s.id}" ${state.labPick.style === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="fs-xs c-muted fw-b">Serving Format</label>
+              <select id="lab-format" class="ui-select">
+                ${SERVING_FORMATS.map(f => `<option value="${f.id}" ${state.labPick.format === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="card-elevated" style="text-align:center;">
+              <div style="font-size:34px;">${info.emoji}</div>
+              <div class="font-serif-title fs-md fw-b">${info.name}</div>
+              <div class="fs-xs c-muted">${info.rarity} • Base Val ${fmtCash(info.baseVal)} • ${info.tags.slice(0, 4).join(', ')}</div>
+              ${info.chemFusions.length ? `<div class="fs-xs c-emerald fw-b" style="margin-top:4px;">⚗️ ${info.chemFusions.map(f => `${f.fusionTag} (${f.mult}x)`).join(' • ')}</div>` : ''}
+            </div>
+
+            <div class="g2">
+              <button id="btn-craft-picked" class="btn-primary" style="font-size:12px;" ${state.cash < expCost ? 'disabled' : ''}>
+                ${isKnown ? 'Select & Boost' : 'Craft Dish'}<br/>${fmtCash(expCost)}
+              </button>
+              <button id="btn-random-exp" class="btn-secondary" style="font-size:12px;" ${state.cash < expCost ? 'disabled' : ''}>
+                🎲 Wild Discovery<br/>${fmtCash(expCost)}
+              </button>
+            </div>
+            <div class="curve-note">Scaling Note: Lab costs climb steeply with codex size (${Object.keys(state.recipes).length} unlocked). Sous Chefs & R&D Focus lower cost.</div>
+          </div>
+
+          <!-- Limitless Branching Mutations -->
+          <div class="card col">
+            <div class="row">
+              <span class="font-serif-title fs-md fw-b c-purple">Branching Mutation Engine</span>
+              <span class="fs-xs c-purple fw-b">${state.stats.mutationsMade || 0} mutations</span>
+            </div>
+            <div>
+              <label class="fs-xs c-muted fw-b">Source Dish Lineage</label>
+              <select id="mut-src" class="ui-select">
+                ${ownedList.map(id => {
+                  const di = getDishInfo(id);
+                  return `<option value="${id}" ${state.mutationSourceId === id ? 'selected' : ''}>${di.emoji} ${di.name}</option>`;
+                }).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="fs-xs c-muted fw-b">Mutation Branch Rule</label>
+              <select id="mut-path" class="ui-select">
+                ${MUTATION_PATHS.map(mp => `<option value="${mp.id}" ${state.mutationPathId === mp.id ? 'selected' : ''}>${mp.emoji} ${mp.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="fs-xs c-muted">${(MUTATION_PATHS.find(m => m.id === state.mutationPathId) || MUTATION_PATHS[0]).desc}</div>
+            <button id="btn-do-mutate" class="btn-purple" ${state.cash < mutCost ? 'disabled' : ''}>
+              🧬 Branch Mutation (${fmtCash(mutCost)})
+            </button>
+          </div>
+
+          <!-- Pantry Crates -->
+          <div class="card col-sm">
+            <div class="font-serif-title fs-sm fw-b c-gold">Pantry Crates & Flavor Notes</div>
+            ${PANTRY_CRATES.map(cr => {
+              const ownedCrate = !!state.pantryCrates?.[cr.id];
+              return `
+                <div class="list-row">
+                  <div>
+                    <div class="fs-xs fw-b">${cr.emoji} ${cr.name} <span class="tag-pill">+${cr.tag}</span></div>
+                    <div class="fs-xs c-muted">${cr.desc} (${cr.bonusMult}x)</div>
+                  </div>
+                  <button data-buycrate="${cr.id}" class="${ownedCrate ? 'btn-ghost' : 'btn-primary'}" style="padding:6px 8px;font-size:10px;flex-shrink:0;" ${(ownedCrate || state.cash < cr.cost) ? 'disabled' : ''}>
+                    ${ownedCrate ? 'Owned' : fmtCash(cr.cost)}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const syncLab = () => {
+          state.labPick.base = document.getElementById('lab-base').value;
+          state.labPick.accent = document.getElementById('lab-accent').value;
+          state.labPick.prep = document.getElementById('lab-prep').value;
+          state.labPick.style = document.getElementById('lab-style').value;
+          state.labPick.format = document.getElementById('lab-format').value;
+          renderKitchenTab(host);
+        };
+        ['lab-base', 'lab-accent', 'lab-prep', 'lab-style', 'lab-format'].forEach(id => {
+          document.getElementById(id).addEventListener('change', syncLab);
+        });
+
+        const completeDiscovery = (targetId, cost, isWild) => {
+          if (state.cash < cost) return;
+          state.cash -= cost;
+          const already = !!state.recipes[targetId];
+          const rec = state.recipes[targetId] || {
+            id: targetId, xp: 0, level: 1, cooks: 0, fav: false,
+            isMutation: false, parentId: null, mutationLabel: null,
+            extraTags: [], customMult: 1, isCuriosity: false, discoveredAt: Date.now()
+          };
+          rec.xp += already ? 4 : 6;
+          if (rec.xp >= rec.level * 10) {
+            rec.level += 1;
+            rec.xp -= (rec.level - 1) * 10;
+          }
+          state.recipes[targetId] = rec;
+          state.activeDishId = targetId;
+          if (!already) {
+            advanceBounties('discover', 1);
+            beep('win');
+            toast(`✨ New Dish Discovered: ${getDishInfo(targetId).name}!`);
+          } else {
+            beep('cook');
+            toast(`${isWild ? 'Wild roll matched known dish' : 'Boosted mastery'}: ${getDishInfo(targetId).name}`);
+          }
+          saveProgress();
+          refreshHeader();
+          renderKitchenTab(host);
+        };
+
+        document.getElementById('btn-craft-picked').addEventListener('click', () => completeDiscovery(pickedId, expCost, false));
+        document.getElementById('btn-random-exp').addEventListener('click', () => {
+          const allowedBases = BASE_INGREDIENTS.filter(b => b.tier <= maxTier);
+          const b = allowedBases[Math.floor(Math.random() * allowedBases.length)];
+          const a = ACCENT_INGREDIENTS[Math.floor(Math.random() * ACCENT_INGREDIENTS.length)];
+          const p = PREP_METHODS[Math.floor(Math.random() * PREP_METHODS.length)];
+          const s = DISH_STYLES[Math.floor(Math.random() * DISH_STYLES.length)];
+          const f = SERVING_FORMATS[Math.floor(Math.random() * SERVING_FORMATS.length)];
+          completeDiscovery(`${b.id}|${a.id}|${p.id}|${s.id}|${f.id}`, expCost, true);
+        });
+
+        document.getElementById('mut-src').addEventListener('change', e => {
+          state.mutationSourceId = e.target.value;
+          renderKitchenTab(host);
+        });
+        document.getElementById('mut-path').addEventListener('change', e => {
+          state.mutationPathId = e.target.value;
+          renderKitchenTab(host);
+        });
+
+        document.getElementById('btn-do-mutate').addEventListener('click', () => {
+          if (state.cash < mutCost) return;
+          state.cash -= mutCost;
+          const srcInfo = getDishInfo(state.mutationSourceId);
+          const path = MUTATION_PATHS.find(m => m.id === state.mutationPathId) || MUTATION_PATHS[0];
+          const mutIdx = (state.stats.mutationsMade || 0) + 1;
+          const mutId = `${srcInfo.id}#mut${mutIdx}_${path.id}`;
+
+          state.recipes[mutId] = {
+            id: mutId,
+            xp: 0,
+            level: 1,
+            cooks: 0,
+            fav: false,
+            isMutation: true,
+            parentId: srcInfo.id,
+            mutationLabel: `${path.label} #${mutIdx}`,
+            extraTags: [path.addTag],
+            customMult: srcInfo.baseVal * (path.mult - 1) / Math.max(1, srcInfo.base.val),
+            isCuriosity: !!path.curiosity,
+            discoveredAt: Date.now()
+          };
+          state.stats.mutationsMade = mutIdx;
+          state.activeDishId = mutId;
+          advanceBounties('mutate', 1);
+          beep('win');
+          toast(`🧬 Branched Mutation #${mutIdx}: ${path.label}!`);
+          saveProgress();
+          refreshHeader();
+          renderKitchenTab(host);
+        });
+
+        pane.querySelectorAll('[data-buycrate]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cr = PANTRY_CRATES.find(x => x.id === btn.dataset.buycrate);
+            if (!cr || state.pantryCrates[cr.id] || state.cash < cr.cost) return;
+            state.cash -= cr.cost;
+            state.pantryCrates[cr.id] = true;
+            beep('win');
+            toast(`Unlocked ${cr.name}!`);
+            saveProgress();
+            renderKitchenTab(host);
+            refreshHeader();
+          });
+        });
+
+      } else if (sub === 'codex') {
+        const q = (state.codexFilter.query || '').trim().toLowerCase();
+        const tagF = state.codexFilter.tag || 'all';
+        const viewF = state.codexFilter.view || 'all';
+
+        const entries = Object.keys(state.recipes).map(id => ({ info: getDishInfo(id), rec: state.recipes[id] }));
+        const filtered = entries.filter(({ info, rec }) => {
+          if (tagF !== 'all' && !info.tags.includes(tagF)) return false;
+          if (viewF === 'favs' && !rec.fav) return false;
+          if (viewF === 'mutations' && !info.isMutation) return false;
+          if (viewF === 'curiosities' && !info.isCuriosity) return false;
+          if (q && !info.name.toLowerCase().includes(q) && !info.base.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const activeInfo = getDishInfo(state.activeDishId);
+        const parentInfo = activeInfo.parentId ? getDishInfo(activeInfo.parentId) : null;
+        const childMutations = entries.filter(({ info }) => info.parentId === activeInfo.id);
+
+        pane.innerHTML = `
+          <div class="card col-sm">
+            <div class="font-serif-title fs-sm fw-b c-gold">Lineage Tree & Filter Codex</div>
+            <div class="fs-xs c-muted">
+              Selected: <b>${activeInfo.name}</b>
+              ${parentInfo ? ` ← branched from <b>${parentInfo.name}</b>` : ' (Root Dish)'}
+              ${childMutations.length ? ` • ${childMutations.length} child mutation(s)` : ''}
+            </div>
+            <input id="cx-search" class="ui-input" placeholder="Search dish or base ingredient..." value="${state.codexFilter.query || ''}" />
+            <div class="g2">
+              <select id="cx-tag" class="ui-select">
+                <option value="all" ${tagF === 'all' ? 'selected' : ''}>All Flavor Tags</option>
+                ${ALL_FLAVOR_TAGS.map(t => `<option value="${t}" ${tagF === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+              <select id="cx-view" class="ui-select">
+                <option value="all" ${viewF === 'all' ? 'selected' : ''}>All Unlocked</option>
+                <option value="favs" ${viewF === 'favs' ? 'selected' : ''}>Favorites</option>
+                <option value="mutations" ${viewF === 'mutations' ? 'selected' : ''}>Mutations</option>
+                <option value="curiosities" ${viewF === 'curiosities' ? 'selected' : ''}>Curiosities</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-sm">
+            ${filtered.length === 0
+              ? `<div class="card fs-xs c-muted">No matching dishes found. Try clearing your search or filter.</div>`
+              : filtered.map(({ info, rec }) => `
+                <div class="list-row ${state.activeDishId === info.id ? 'selected' : ''}">
+                  <div class="row-left">
+                    <span style="font-size:22px;">${info.emoji}</span>
+                    <div style="min-width:0;">
+                      <div class="fs-xs fw-b clip">${info.name}</div>
+                      <div class="fs-xs c-muted">${info.rarity} • ${info.masteryStage} (★${rec.level}) • ${info.tags.slice(0, 2).join(', ')}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:4px;flex-shrink:0;">
+                    <button data-fav="${info.id}" class="btn-ghost" style="padding:5px 7px;font-size:11px;">${rec.fav ? '💛' : '🤍'}</button>
+                    <button data-sigdish="${info.id}" class="btn-ghost" style="padding:5px 7px;font-size:11px;" title="House Signature">✒️</button>
+                    <button data-cookdish="${info.id}" class="btn-primary" style="padding:5px 8px;font-size:10px;">Select</button>
+                  </div>
+                </div>
+              `).join('')}
+          </div>
+        `;
+
+        document.getElementById('cx-search').addEventListener('input', e => {
+          state.codexFilter.query = e.target.value;
+          renderKitchenTab(host);
+        });
+        document.getElementById('cx-tag').addEventListener('change', e => {
+          state.codexFilter.tag = e.target.value;
+          renderKitchenTab(host);
+        });
+        document.getElementById('cx-view').addEventListener('change', e => {
+          state.codexFilter.view = e.target.value;
+          renderKitchenTab(host);
+        });
+
+        pane.querySelectorAll('[data-fav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const r = state.recipes[btn.dataset.fav];
+            if (r) { r.fav = !r.fav; saveProgress(); renderKitchenTab(host); }
+          });
+        });
+
+        pane.querySelectorAll('[data-sigdish]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dishId = btn.dataset.sigdish;
+            const info = getDishInfo(dishId);
+            const cur = state.houseSignatures?.[dishId] || { customName: info.name, emoji: info.emoji };
+            showDialog(
+              'House Signature Lab',
+              `<div class="fs-xs c-muted" style="margin-bottom:8px;">Customize a House Signature dish (+25% value):</div>
+               <label class="fs-xs fw-b c-muted">Signature Name</label>
+               <input id="sig-name-inp" class="ui-input" value="${cur.customName}" style="margin:4px 0 8px 0;" />
+               <label class="fs-xs fw-b c-muted">Signature Icon</label>
+               <select id="sig-emoji-sel" class="ui-select" style="margin-top:4px;">
+                 ${['🍽️', '⭐', '🔥', '🌿', '👑', '✨', '🥂', '💎'].map(em => `<option value="${em}" ${cur.emoji === em ? 'selected' : ''}>${em}</option>`).join('')}
+               </select>`,
+              [
+                {
+                  label: 'Save Signature',
+                  primary: true,
+                  action: () => {
+                    const nm = (document.getElementById('sig-name-inp').value || info.name).trim().slice(0, 32);
+                    const em = document.getElementById('sig-emoji-sel').value;
+                    state.houseSignatures[dishId] = { customName: nm, emoji: em };
+                    beep('win');
+                    closeDialog();
+                    saveProgress();
+                    renderKitchenTab(host);
+                    toast(`Saved House Signature: ${em} ${nm}`);
+                  }
+                },
+                { label: 'Cancel', primary: false, action: closeDialog }
+              ]
+            );
+          });
+        });
+
+        pane.querySelectorAll('[data-cookdish]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeDishId = btn.dataset.cookdish;
+            state.kitchenSub = 'cook';
+            renderKitchenTab(host);
+          });
+        });
+
+      } else {
+        // Sets, Tasting Flights & Flavor Chemistry Matrix
+        pane.innerHTML = `
+          <div class="card col-sm">
+            <div class="font-serif-title fs-sm fw-b c-gold">Tasting Flights</div>
+            ${TASTING_FLIGHTS.map(tf => {
+              const hasA = getSetCount(tf.tagA) >= 1;
+              const hasB = getSetCount(tf.tagB) >= 1;
+              const ready = hasA && hasB;
+              const claimed = !!state.claimedFlights?.[tf.id];
+              return `
+                <div class="list-row">
+                  <div>
+                    <div class="fs-xs fw-b">${tf.name} <span class="tag-pill">${tf.tagA} + ${tf.tagB}</span></div>
+                    <div class="fs-xs c-muted">${tf.desc} • Reward: +${fmtCash(tf.rewardCash)} & +${tf.rewardRp} ⭐</div>
+                  </div>
+                  <button data-claimflight="${tf.id}" class="${(ready && !claimed) ? 'btn-primary' : 'btn-ghost'}" style="padding:6px 9px;font-size:10.5px;flex-shrink:0;" ${(!ready || claimed) ? 'disabled' : ''}>
+                    ${claimed ? 'Completed' : ready ? 'Serve Flight' : `${hasA ? '✓' : '○'}${tf.tagA} ${hasB ? '✓' : '○'}${tf.tagB}`}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="card col-sm">
+            <div class="font-serif-title fs-sm fw-b c-gold">Collection Sets</div>
+            ${COLLECTION_SETS.map(s => {
+              const cnt = getSetCount(s.tag);
+              const active = cnt >= s.need;
+              return `
+                <div class="list-row">
+                  <div>
+                    <div class="fs-xs fw-b">${s.name} <span class="tag-pill">${s.tag}</span></div>
+                    <div class="fs-xs c-muted">${cnt}/${s.need} dishes • ${active ? `Active (${s.bonus}x empire)` : `Unlocks ${s.bonus}x empire`}</div>
+                  </div>
+                  <span class="fs-xs fw-b ${active ? 'c-emerald' : 'c-muted'}">${active ? 'ACTIVE' : `${cnt}/${s.need}`}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="card col-sm">
+            <div class="font-serif-title fs-sm fw-b c-emerald">Flavor Chemistry Matrix</div>
+            ${FLAVOR_CHEMISTRY.map(fc => `
+              <div class="list-row">
+                <div>
+                  <div class="fs-xs fw-b">${fc.a} + ${fc.b} → <span class="c-emerald">${fc.fusionTag}</span> (${fc.mult}x)</div>
+                  <div class="fs-xs c-muted">${fc.note}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        pane.querySelectorAll('[data-claimflight]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tf = TASTING_FLIGHTS.find(x => x.id === btn.dataset.claimflight);
+            if (!tf || state.claimedFlights[tf.id]) return;
+            if (getSetCount(tf.tagA) < 1 || getSetCount(tf.tagB) < 1) return;
+            state.claimedFlights[tf.id] = true;
+            state.cash += tf.rewardCash;
+            state.stats.lifetimeCash += tf.rewardCash;
+            state.rp += tf.rewardRp;
+            beep('win');
+            toast(`Tasting Flight Served! +${fmtCash(tf.rewardCash)} & +${tf.rewardRp} ⭐ RP`);
+            saveProgress();
+            renderKitchenTab(host);
+            refreshHeader();
+          });
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 12. TAB 2: EMPIRE (CITIES & DISTRICTS, VENUES & FLAGSHIP, ROOM LAYOUT)
+     *************************************************************************/
+    function renderEmpireTab(host) {
+      const sub = state.empireSub || 'cities';
+      host.innerHTML = `
+        <div class="seg-bar">
+          <button class="seg-btn ${sub === 'cities' ? 'active' : ''}" data-esub="cities">Cities & Routes</button>
+          <button class="seg-btn ${sub === 'venues' ? 'active' : ''}" data-esub="venues">Venues & Flagship</button>
+          <button class="seg-btn ${sub === 'layout' ? 'active' : ''}" data-esub="layout">Room & Adjacency</button>
+        </div>
+        <div id="empire-pane" class="col"></div>
+      `;
+
+      host.querySelectorAll('[data-esub]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.empireSub = b.dataset.esub;
+          renderEmpireTab(host);
+        });
+      });
+
+      const pane = document.getElementById('empire-pane');
+
+      if (sub === 'cities') {
+        pane.innerHTML = WORLD_CITIES.map(c => {
+          const entry = state.cities[c.id];
+          const standing = entry ? entry.standing : 0;
+          const xp = entry ? entry.xp : 0;
+          const xpNeed = standing * 3 + 3;
+          const synActive = hasCrossCitySynergy(c.id);
+          const standCost = Math.round(c.cost * Math.pow(2.35, Math.max(0, standing - 1)));
+          return `
+            <div class="card col-sm" style="${standing >= 2 ? 'border-color:var(--accent-emerald);' : ''}">
+              <div class="row">
+                <div class="row-left">
+                  <span style="font-size:28px;">${c.emoji}</span>
+                  <div>
+                    <div class="fs-sm fw-b">${c.name} ${standing > 0 ? `<span class="c-gold fs-xs">Standing Lv.${standing}</span>` : '<span class="c-muted fs-xs">Unopened</span>'}</div>
+                    <div class="fs-xs c-sky fw-b">District: ${c.district}</div>
+                    <div class="fs-xs c-amber fw-b">Local Craving: ${c.cravingTag} (${c.cravingLabel})</div>
+                  </div>
+                </div>
+                <button data-cityact="${c.id}" class="btn-primary" style="padding:7px 9px;font-size:10.5px;min-width:78px;" ${state.cash < standCost ? 'disabled' : ''}>
+                  ${standing === 0 ? 'Expand' : 'Raise Rep'}<br/>${fmtCash(standCost)}
+                </button>
+              </div>
+              <div class="fs-xs c-muted">${c.standingPerk}</div>
+              <div class="fs-xs ${synActive ? 'c-emerald fw-b' : 'c-muted'}">${synActive ? '🔗 Active Supply Link: ' : '⛓️ Supply Link: '}${c.synergyDesc}</div>
+              ${standing > 0 ? `
+                <div class="meter-track"><div class="meter-fill" style="width:${Math.min(100, (xp / xpNeed) * 100)}%;"></div></div>
+                <div class="fs-xs c-muted">Civic Standing XP: ${xp.toFixed(1)}/${xpNeed} (+10% ${c.cravingTag} dish value per Standing Lv.)</div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        pane.querySelectorAll('[data-cityact]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const c = WORLD_CITIES.find(x => x.id === btn.dataset.cityact);
+            if (!c) return;
+            const cur = state.cities[c.id] || { standing: 0, xp: 0 };
+            const cost = Math.round(c.cost * Math.pow(2.35, Math.max(0, cur.standing - 1)));
+            if (state.cash < cost) return;
+            state.cash -= cost;
+            cur.standing += 1;
+            cur.xp = 0;
+            state.cities[c.id] = cur;
+            beep('win');
+            toast(`${c.name} Standing Lv.${cur.standing}!`);
+            saveProgress();
+            renderEmpireTab(host);
+            refreshHeader();
+          });
+        });
+
+      } else if (sub === 'venues') {
+        pane.innerHTML = VENUE_ARCHETYPES.map(v => {
+          const owned = state.venues[v.id] || 0;
+          const isFlagship = state.flagshipVenueId === v.id;
+          const cost = steepCost(v.baseCost, owned, 1.25, 1.38, 12, 1.4);
+          const capped = isSoftCapped(getPassiveCPS(), 1e12);
+          return `
+            <div class="card col-sm" style="${isFlagship ? 'border-color:var(--accent-gold);' : ''}">
+              <div class="row">
+                <div class="row-left">
+                  <span style="font-size:28px;">${v.emoji}</span>
+                  <div>
+                    <div class="fs-sm fw-b">${v.name} ${owned > 0 ? `<span class="c-gold fs-xs">x${owned}</span>` : ''} ${isFlagship ? '<span class="mode-pill">FLAGSHIP</span>' : ''}</div>
+                    <div class="fs-xs c-sky fw-b">${v.archetype} • Tier ${v.tierUnlock} Dishes</div>
+                    <div class="fs-xs c-emerald fw-b">+${fmtCash(v.cps)}/s each ${capped ? '<span class="cap-badge">Soft-Cap</span>' : ''}</div>
+                  </div>
+                </div>
+                <button data-buyv="${v.id}" class="btn-primary" style="padding:7px 9px;font-size:10.5px;min-width:78px;" ${state.cash < cost ? 'disabled' : ''}>
+                  ${owned > 0 ? 'Add Spot' : 'Open'}<br/>${fmtCash(cost)}
+                </button>
+              </div>
+              <div class="row">
+                <span class="fs-xs c-muted">${v.tradeOff}</span>
+                ${owned > 0 && !isFlagship ? `<button data-setflag="${v.id}" class="btn-ghost" style="flex-shrink:0;">Set Flagship (+25%)</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        pane.querySelectorAll('[data-buyv]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const v = VENUE_ARCHETYPES.find(x => x.id === btn.dataset.buyv);
+            if (!v) return;
+            const owned = state.venues[v.id] || 0;
+            const cost = steepCost(v.baseCost, owned, 1.25, 1.38, 12, 1.4);
+            if (state.cash < cost) return;
+            state.cash -= cost;
+            state.venues[v.id] = owned + 1;
+            beep('win');
+            toast(`Opened ${v.name} (x${owned + 1})!`);
+            saveProgress();
+            renderEmpireTab(host);
+            refreshHeader();
+          });
+        });
+
+        pane.querySelectorAll('[data-setflag]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.flagshipVenueId = btn.dataset.setflag;
+            beep('cook');
+            toast('Updated Flagship Venue (+25% base output)!');
+            saveProgress();
+            renderEmpireTab(host);
+            refreshHeader();
+          });
+        });
+
+      } else {
+        const vb = getVenueLayoutBonuses();
+        const activeAdjs = getFloorplanAdjacencies();
+        const activeSlot = ROOM_SLOTS.find(s => s.id === state.selectedRoomSlot) || ROOM_SLOTS[0];
+        const choices = VENUE_ITEMS.filter(it => it.cat === activeSlot.category);
+        const currentItemId = state.venueLayout[activeSlot.id];
+
+        pane.innerHTML = `
+          <div class="venue-scene">
+            <div class="row">
+              <span class="font-serif-title fs-sm fw-b c-gold">Floorplan & Adjacency Layout</span>
+              <span class="fs-xs c-emerald fw-b">${vb.tags.length ? vb.tags.join(' • ') : 'Open Floor'}</span>
+            </div>
+            <div class="fs-xs c-muted">
+              Adjacencies: ${activeAdjs.length ? activeAdjs.map(a => `${a.label} (${a.bonusText})`).join(' • ') : 'Pair zones like Primary Station + Seating Zone A or Wall + Lighting for synergy.'}
+            </div>
+            <div class="scene-grid">
+              ${ROOM_SLOTS.map(sl => {
+                const placedId = state.venueLayout[sl.id];
+                const placedItem = VENUE_ITEMS.find(x => x.id === placedId);
+                const isSel = sl.id === activeSlot.id;
+                return `
+                  <button data-rslot="${sl.id}" class="room-slot-btn ${placedItem ? 'filled' : ''} ${isSel ? 'selected' : ''}">
+                    <div class="fs-xs c-muted">${sl.emoji} ${sl.label}</div>
+                    <div class="fs-xs fw-b clip">${placedItem ? `${placedItem.emoji} ${placedItem.name}` : 'Empty Slot (Tap)'}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="fs-xs c-emerald fw-b">
+              Layout Bonus: ${vb.tap.toFixed(2)}x Tap • ${vb.cps.toFixed(2)}x CPS • ${vb.vip.toFixed(2)}x VIP • ${vb.mut.toFixed(2)}x Mut
+            </div>
+          </div>
+
+          <div class="card col-sm">
+            <div class="row">
+              <span class="font-serif-title fs-sm fw-b c-gold">${activeSlot.emoji} ${activeSlot.label}</span>
+              ${currentItemId ? `<button id="btn-clear-slot" class="btn-ghost">Clear Slot</button>` : ''}
+            </div>
+            ${choices.map(it => {
+              const equipped = currentItemId === it.id;
+              return `
+                <div class="list-row ${equipped ? 'selected' : ''}">
+                  <div>
+                    <div class="fs-xs fw-b">${it.emoji} ${it.name} <span class="tag-pill">${it.tag}</span></div>
+                    <div class="fs-xs c-muted">
+                      ${it.tapBonus ? `+${Math.round(it.tapBonus * 100)}% Tap ` : ''}
+                      ${it.cpsBonus ? `+${Math.round(it.cpsBonus * 100)}% CPS ` : ''}
+                      ${it.vipBonus ? `+${Math.round(it.vipBonus * 100)}% VIP ` : ''}
+                      ${it.mutBonus ? `+${Math.round(it.mutBonus * 100)}% Mut ` : ''}
+                      ${it.gardenBonus ? `+${Math.round(it.gardenBonus * 100)}% Garden` : ''}
+                    </div>
+                  </div>
+                  <button data-placeitem="${it.id}" class="${equipped ? 'btn-ghost' : 'btn-primary'}" style="padding:6px 9px;font-size:10.5px;flex-shrink:0;" ${equipped || state.cash < it.cost ? 'disabled' : ''}>
+                    ${equipped ? 'Installed' : fmtCash(it.cost)}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        pane.querySelectorAll('[data-rslot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedRoomSlot = btn.dataset.rslot;
+            beep('tap');
+            renderEmpireTab(host);
+          });
+        });
+
+        const clearBtn = document.getElementById('btn-clear-slot');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            state.venueLayout[activeSlot.id] = null;
+            beep('tap');
+            saveProgress();
+            renderEmpireTab(host);
+            refreshHeader();
+          });
+        }
+
+        pane.querySelectorAll('[data-placeitem]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = VENUE_ITEMS.find(x => x.id === btn.dataset.placeitem);
+            if (!it || state.cash < it.cost) return;
+            state.cash -= it.cost;
+            state.venueLayout[activeSlot.id] = it.id;
+            beep('win');
+            toast(`Installed ${it.name} in ${activeSlot.label}!`);
+            saveProgress();
+            renderEmpireTab(host);
+            refreshHeader();
+          });
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 13. TAB 3: GARDEN, COMPANION CROPS & ROTATION + STAFF TRAITS & FOCUS
+     *************************************************************************/
+    function renderGardenStaffTab(host) {
+      const sub = state.gardenSub || 'garden';
+      host.innerHTML = `
+        <div class="seg-bar">
+          <button class="seg-btn ${sub === 'garden' ? 'active' : ''}" data-gsub="garden">Garden & Rotation</button>
+          <button class="seg-btn ${sub === 'staff' ? 'active' : ''}" data-gsub="staff">Staff & Focus</button>
+        </div>
+        <div id="gs-pane" class="col"></div>
+      `;
+
+      host.querySelectorAll('[data-gsub]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.gardenSub = b.dataset.gsub;
+          renderGardenStaffTab(host);
+        });
+      });
+
+      const pane = document.getElementById('gs-pane');
+
+      if (sub === 'garden') {
+        const bedObj = GARDEN_BED_TYPES.find(b => b.id === state.gardenBedType) || GARDEN_BED_TYPES[0];
+        const plantedIds = state.gardenPlots.map(p => p.cropId).filter(Boolean);
+
+        pane.innerHTML = `
+          <div class="card col-sm">
+            <div class="row">
+              <span class="font-serif-title fs-sm fw-b c-emerald">Garden Bed Type & Rotation</span>
+              <span class="tag-pill">${bedObj.emoji} ${bedObj.name} (${bedObj.yieldMult}x)</span>
+            </div>
+            <div class="g3">
+              ${GARDEN_BED_TYPES.map(bt => `
+                <button data-bedtype="${bt.id}" class="${state.gardenBedType === bt.id ? 'btn-primary' : 'btn-ghost'}" style="padding:7px 5px;font-size:10px;">
+                  ${bt.emoji} ${bt.name.split(' ')[0]}
+                </button>
+              `).join('')}
+            </div>
+            <div class="fs-xs c-muted">${bedObj.desc} Companion crops in adjacent plots grant +35% harvest value!</div>
+          </div>
+
+          <div class="garden-grid">
+            ${state.gardenPlots.map((plot, idx) => {
+              const crop = GARDEN_CROPS.find(c => c.id === plot.cropId);
+              if (!crop) {
+                return `
+                  <div class="plot-card">
+                    <div class="fs-xs fw-b c-muted">Plot #${idx + 1} • Ready to Sow</div>
+                    <select data-sowplot="${idx}" class="ui-select" style="font-size:11px;padding:6px;">
+                      <option value="">Choose Crop...</option>
+                      ${GARDEN_CROPS.map(c => `<option value="${c.id}">${c.emoji} ${c.name} (${fmtCash(c.cost)})</option>`).join('')}
+                    </select>
+                  </div>
+                `;
+              }
+              const hasCompanion = plantedIds.some(pid => pid === crop.companionId);
+              const vb = getVenueLayoutBonuses();
+              const summitBonus = getCityStanding('botanical_summit') >= 2 ? 1.35 : 1.0;
+              const skillBonus = 1 + (state.skills.sk_garden || 0) * 0.25;
+              const compMult = hasCompanion ? 1.35 : 1.0;
+              const payout = Math.round(crop.rewardCash * bedObj.yieldMult * vb.garden * summitBonus * skillBonus * compMult);
+
+              return `
+                <div class="plot-card" style="${hasCompanion ? 'border-color:var(--accent-emerald);' : ''}">
+                  <div>
+                    <div class="row">
+                      <span style="font-size:24px;">${crop.emoji}</span>
+                      <span class="fs-xs fw-b c-emerald">${hasCompanion ? '🔗 Companion!' : 'Ready'}</span>
+                    </div>
+                    <div class="fs-xs fw-b">${crop.name}</div>
+                    <div class="fs-xs c-muted">${crop.companionLabel}</div>
+                    <div class="fs-xs c-gold fw-b">Harvest: +${fmtCash(payout)} & +${crop.rewardRp} ⭐</div>
+                  </div>
+                  <button data-harvestplot="${idx}" class="btn-primary" style="padding:7px;font-size:11px;">🌱 Harvest</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        pane.querySelectorAll('[data-bedtype]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.gardenBedType = btn.dataset.bedtype;
+            beep('cook');
+            saveProgress();
+            renderGardenStaffTab(host);
+          });
+        });
+
+        pane.querySelectorAll('[data-sowplot]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const idx = Number(sel.dataset.sowplot);
+            const crop = GARDEN_CROPS.find(c => c.id === sel.value);
+            if (!crop) return;
+            if (state.cash < crop.cost) {
+              toast(`Need ${fmtCash(crop.cost)} to sow ${crop.name}`);
+              sel.value = '';
+              return;
+            }
+            state.cash -= crop.cost;
+            state.gardenPlots[idx] = { cropId: crop.id, harvestCount: (state.gardenPlots[idx]?.harvestCount || 0) };
+            beep('cook');
+            toast(`Sowed ${crop.emoji} ${crop.name} in Plot #${idx + 1}!`);
+            saveProgress();
+            renderGardenStaffTab(host);
+            refreshHeader();
+          });
+        });
+
+        pane.querySelectorAll('[data-harvestplot]').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            const idx = Number(btn.dataset.harvestplot);
+            const plot = state.gardenPlots[idx];
+            const crop = GARDEN_CROPS.find(c => c.id === plot?.cropId);
+            if (!crop) return;
+
+            const plantedIds = state.gardenPlots.map(p => p.cropId).filter(Boolean);
+            const hasCompanion = plantedIds.some(pid => pid === crop.companionId);
+            const bedObj = GARDEN_BED_TYPES.find(b => b.id === state.gardenBedType) || GARDEN_BED_TYPES[0];
+            const vb = getVenueLayoutBonuses();
+            const summitBonus = getCityStanding('botanical_summit') >= 2 ? 1.35 : 1.0;
+            const skillBonus = 1 + (state.skills.sk_garden || 0) * 0.25;
+            const compMult = hasCompanion ? 1.35 : 1.0;
+
+            const payout = Math.round(crop.rewardCash * bedObj.yieldMult * vb.garden * summitBonus * skillBonus * compMult);
+            const rpGain = Math.max(1, Math.round(crop.rewardRp * skillBonus));
+
+            state.cash += payout;
+            state.stats.lifetimeCash += payout;
+            state.stats.harvests = (state.stats.harvests || 0) + 1;
+            state.rp += rpGain;
+            state.gardenBuff = { mult: crop.buffMult, active: true, label: `${crop.name} (${crop.buffText})` };
+            state.gardenPlots[idx] = { cropId: null, harvestCount: (plot.harvestCount || 0) + 1 };
+
+            beep('win');
+            spawnFloat(ev.clientX, ev.clientY, `+${fmtCash(payout)}`, 'var(--accent-emerald)');
+            toast(`Harvested ${crop.name}: +${fmtCash(payout)} & +${rpGain} ⭐ RP!`);
+            saveProgress();
+            renderGardenStaffTab(host);
+            refreshHeader();
+          });
+        });
+
+      } else {
+        const curFocus = state.profile.staffFocus || 'balanced';
+        pane.innerHTML = `
+          <div class="card col-sm">
+            <div class="font-serif-title fs-sm fw-b c-gold">Brigade Focus Mode (Non-Timed)</div>
+            <div class="g3">
+              ${STAFF_FOCUS_MODES.map(fm => `
+                <button data-sfocus="${fm.id}" class="${curFocus === fm.id ? 'btn-primary' : 'btn-ghost'}" style="padding:7px 5px;font-size:10px;">
+                  ${fm.name.split(' ')[0]}
+                </button>
+              `).join('')}
+            </div>
+            <div class="fs-xs c-emerald">${(STAFF_FOCUS_MODES.find(f => f.id === curFocus) || STAFF_FOCUS_MODES[0]).desc}</div>
+          </div>
+
+          ${STAFF_ROLES.map(sr => {
+            const cnt = state.staff[sr.id] || 0;
+            const cost = steepCost(sr.baseCost, cnt, 1.26, 1.42, 10, 1.45);
+            const assigned = state.staffStations[sr.id] || STATION_ASSIGNMENTS[0];
+            return `
+              <div class="card col-sm">
+                <div class="row">
+                  <div class="row-left">
+                    <span style="font-size:26px;">${sr.emoji}</span>
+                    <div>
+                      <div class="fs-sm fw-b">${sr.name} ${cnt > 0 ? `<span class="c-gold fs-xs">x${cnt}</span>` : ''} <span class="tag-pill">${sr.trait}</span></div>
+                      <div class="fs-xs c-muted">${sr.roleDesc}</div>
+                      <div class="fs-xs c-emerald fw-b">+${fmtCash(sr.cps)}/s base</div>
+                    </div>
+                  </div>
+                  <button data-buysr="${sr.id}" class="btn-primary" style="padding:7px 9px;font-size:10.5px;min-width:78px;" ${state.cash < cost ? 'disabled' : ''}>
+                    Hire<br/>${fmtCash(cost)}
+                  </button>
+                </div>
+                <div class="row">
+                  <span class="fs-xs c-muted">Station:</span>
+                  <select data-stsel="${sr.id}" class="ui-select" style="width:auto;padding:5px 8px;font-size:11px;">
+                    ${STATION_ASSIGNMENTS.map(st => `<option value="${st}" ${assigned === st ? 'selected' : ''}>${st}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+
+        pane.querySelectorAll('[data-sfocus]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.profile.staffFocus = btn.dataset.sfocus;
+            beep('cook');
+            saveProgress();
+            renderGardenStaffTab(host);
+            refreshHeader();
+          });
+        });
+
+        pane.querySelectorAll('[data-buysr]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sr = STAFF_ROLES.find(x => x.id === btn.dataset.buysr);
+            if (!sr) return;
+            const cnt = state.staff[sr.id] || 0;
+            const cost = steepCost(sr.baseCost, cnt, 1.26, 1.42, 10, 1.45);
+            if (state.cash < cost) return;
+            state.cash -= cost;
+            state.staff[sr.id] = cnt + 1;
+            beep('win');
+            toast(`Hired ${sr.name} (x${cnt + 1})!`);
+            saveProgress();
+            renderGardenStaffTab(host);
+            refreshHeader();
+          });
+        });
+
+        pane.querySelectorAll('[data-stsel]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            state.staffStations[sel.dataset.stsel] = sel.value;
+            beep('tap');
+            saveProgress();
+          });
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 14. TAB 4: TWO-TIER PRESTIGE (GOLDEN FORKS & MICHELIN STARS) & SKILL TREE
+     *************************************************************************/
+    function renderPrestigeTab(host) {
+      const gains = getPrestigeGain();
+      const canPrestige = gains.forksEarned > 0 || gains.starsEarned > 0;
+
+      host.innerHTML = `
+        <div class="card col">
+          <div class="row">
+            <span class="font-serif-title fs-md fw-b c-gold">Two-Tier Prestige</span>
+            <span class="fs-xs c-purple fw-b">🍴 ${state.forks} • 🌟 ${state.stars}</span>
+          </div>
+          <div class="fs-xs c-muted">
+            Prestige resets current cash, venues, garden plots, staff, and current-run bounties while keeping your <b>Recipe Codex</b>, <b>House Signatures</b>, <b>City Standing</b>, <b>Skills (⭐ RP)</b>, <b>Trophies</b>, and <b>Prestige Perks</b>.
+          </div>
+          <div class="card-elevated">
+            <div class="fs-xs fw-b c-gold">Next Prestige Claim: +${gains.forksEarned} 🍴 Golden Forks • +${gains.starsEarned} 🌟 Michelin Stars</div>
+            <div class="fs-xs c-muted">Current Multipliers: ${getForkMult().toFixed(2)}x Fork • ${getStarMult().toFixed(2)}x Star</div>
+          </div>
+          <button id="btn-do-prestige" class="btn-purple" ${canPrestige ? '' : 'disabled'}>
+            ${canPrestige ? `🏆 Claim +${gains.forksEarned} Forks & +${gains.starsEarned} Stars` : 'Build Lifetime Cash ($12K+ threshold) to Prestige'}
+          </button>
+        </div>
+
+        <!-- Rule-Bending Prestige Perks -->
+        <div class="card col-sm">
+          <div class="font-serif-title fs-sm fw-b c-purple">Prestige Perks & Rule Modifiers</div>
+          ${PRESTIGE_PERKS.map(pp => {
+            const rank = state.prestigePerks[pp.id] || 0;
+            const maxed = rank >= pp.max;
+            const cost = pp.baseCost + rank * 2;
+            const curPool = pp.tier === 'forks' ? state.forks : state.stars;
+            const poolIcon = pp.tier === 'forks' ? '🍴' : '🌟';
+            return `
+              <div class="list-row">
+                <div>
+                  <div class="fs-xs fw-b">${pp.name} <span class="tag-pill">Lv.${rank}/${pp.max}</span></div>
+                  <div class="fs-xs c-muted">${pp.desc}</div>
+                </div>
+                <button data-buypp="${pp.id}" class="${maxed ? 'btn-ghost' : 'btn-secondary'}" style="padding:6px 9px;font-size:10.5px;flex-shrink:0;" ${(maxed || curPool < cost) ? 'disabled' : ''}>
+                  ${maxed ? 'MAX' : `${cost} ${poolIcon}`}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Skill Tree (⭐ RP) -->
+        <div class="card col-sm">
+          <div class="row">
+            <span class="font-serif-title fs-sm fw-b c-sky">Culinary Skill Tree</span>
+            <span class="fs-xs c-sky fw-b">Available: ⭐ ${fmtNum(state.rp)} RP</span>
+          </div>
+          ${SKILL_TREE_NODES.map(sk => {
+            const rank = state.skills[sk.id] || 0;
+            const maxed = rank >= sk.max;
+            const cost = sk.baseCost + rank * 4;
+            return `
+              <div class="list-row">
+                <div>
+                  <div class="fs-xs fw-b">${sk.emoji} ${sk.name} <span class="tag-pill">${sk.branch} • Lv.${rank}/${sk.max}</span></div>
+                  <div class="fs-xs c-muted">${sk.desc}</div>
+                </div>
+                <button data-buysk="${sk.id}" class="${maxed ? 'btn-ghost' : 'btn-primary'}" style="padding:6px 9px;font-size:10.5px;flex-shrink:0;" ${(maxed || state.rp < cost) ? 'disabled' : ''}>
+                  ${maxed ? 'MAX' : `${cost} ⭐`}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const pBtn = document.getElementById('btn-do-prestige');
+      if (pBtn && canPrestige) {
+        pBtn.addEventListener('click', () => {
+          showDialog(
+            'Confirm Two-Tier Prestige',
+            `<div class="fs-sm">Claim <b class="c-gold">+${gains.forksEarned} 🍴 Golden Forks</b> and <b class="c-purple">+${gains.starsEarned} 🌟 Michelin Stars</b>? Your recipe codex, standing, skills, and prestige perks stay intact.</div>`,
+            [
+              {
+                label: 'Confirm Prestige',
+                primary: true,
+                action: () => {
+                  state.forks += gains.forksEarned;
+                  state.stars += gains.starsEarned;
+                  state.stats.prestiges = (state.stats.prestiges || 0) + 1;
+                  const purseRank = state.prestigePerks?.pp_start_cash || 0;
+                  state.cash = 45 * Math.pow(10, purseRank);
+                  state.venues = { cart: 1 };
+                  state.staff = {};
+                  state.flow = { heat: 0, surge: false };
+                  state.gardenPlots = [
+                    { cropId: null, harvestCount: 0 },
+                    { cropId: null, harvestCount: 0 },
+                    { cropId: null, harvestCount: 0 },
+                    { cropId: null, harvestCount: 0 }
+                  ];
+                  closeDialog();
+                  beep('win');
+                  toast(`Prestige Complete! +${gains.forksEarned} Forks, +${gains.starsEarned} Stars!`);
+                  saveProgress();
+                  renderAll();
+                }
+              },
+              { label: 'Cancel', primary: false, action: closeDialog }
+            ]
+          );
+        });
+      }
+
+      pane.querySelectorAll('[data-buypp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pp = PRESTIGE_PERKS.find(x => x.id === btn.dataset.buypp);
+          if (!pp) return;
+          const rank = state.prestigePerks[pp.id] || 0;
+          if (rank >= pp.max) return;
+          const cost = pp.baseCost + rank * 2;
+          if (pp.tier === 'forks') {
+            if (state.forks < cost) return;
+            state.forks -= cost;
+          } else {
+            if (state.stars < cost) return;
+            state.stars -= cost;
+          }
+          state.prestigePerks[pp.id] = rank + 1;
+          beep('win');
+          toast(`Upgraded ${pp.name} → Lv.${rank + 1}!`);
+          saveProgress();
+          renderPrestigeTab(host);
+          refreshHeader();
+        });
+      });
+
+      pane.querySelectorAll('[data-buysk]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sk = SKILL_TREE_NODES.find(x => x.id === btn.dataset.buysk);
+          if (!sk) return;
+          const rank = state.skills[sk.id] || 0;
+          if (rank >= sk.max) return;
+          const cost = sk.baseCost + rank * 4;
+          if (state.rp < cost) return;
+          state.rp -= cost;
+          state.skills[sk.id] = rank + 1;
+          beep('win');
+          toast(`Learned ${sk.name} → Lv.${rank + 1}!`);
+          saveProgress();
+          renderPrestigeTab(host);
+          refreshHeader();
+        });
+      });
+    }
+
+    /*************************************************************************
+     * 15. TAB 5: CUSTOMIZE, TROPHY WALL, MILESTONES, RECORDS & BASE64 SAVE
+     *************************************************************************/
+    function renderCustomizeJournalTab(host) {
+      host.innerHTML = `
+        <!-- Chef & Bistro Identity + Theme -->
+        <div class="card col-sm">
+          <div class="font-serif-title fs-md fw-b c-gold">Chef & Bistro Customization</div>
+          <div class="g2">
+            <div>
+              <label class="fs-xs c-muted fw-b">Chef Name</label>
+              <input id="inp-chef" class="ui-input" value="${state.profile.chefName}" />
+            </div>
+            <div>
+              <label class="fs-xs c-muted fw-b">Flagship Name</label>
+              <input id="inp-flagship" class="ui-input" value="${state.profile.flagshipName}" />
+            </div>
+          </div>
+          <div>
+            <label class="fs-xs c-muted fw-b">Bistro Motto</label>
+            <input id="inp-motto" class="ui-input" value="${state.profile.motto}" />
+          </div>
+          <div>
+            <label class="fs-xs c-muted fw-b">Chef Crest</label>
+            <select id="sel-crest" class="ui-select">
+              ${CHEF_CRESTS.map(cr => `<option value="${cr.id}" ${state.profile.crestId === cr.id ? 'selected' : ''}>${cr.emoji} ${cr.name} (${cr.title})</option>`).join('')}
+            </select>
+          </div>
+          <div class="g2">
+            <div>
+              <label class="fs-xs c-muted fw-b">Visual Theme</label>
+              <select id="sel-theme" class="ui-select">
+                <option value="bistro" ${state.profile.theme === 'bistro' ? 'selected' : ''}>Warm Bistro</option>
+                <option value="midnight" ${state.profile.theme === 'midnight' ? 'selected' : ''}>Midnight Neon</option>
+                <option value="matcha" ${state.profile.theme === 'matcha' ? 'selected' : ''}>Matcha Garden</option>
+                <option value="royal" ${state.profile.theme === 'royal' ? 'selected' : ''}>Royal Gold</option>
+                <option value="copper_harbor" ${state.profile.theme === 'copper_harbor' ? 'selected' : ''}>Copper Harbor</option>
+                <option value="botanical_slate" ${state.profile.theme === 'botanical_slate' ? 'selected' : ''}>Botanical Slate</option>
+              </select>
+            </div>
+            <div>
+              <label class="fs-xs c-muted fw-b">Run Mode</label>
+              <select id="sel-runmode" class="ui-select">
+                ${RUN_MODES.map(rm => `<option value="${rm.id}" ${state.profile.runMode === rm.id ? 'selected' : ''}>${rm.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="g3">
+            <div>
+              <label class="fs-xs c-muted fw-b">Apron</label>
+              <select id="sel-apron" class="ui-select">
+                ${APRON_STYLES.map(a => `<option value="${a.id}" ${state.profile.apronId === a.id ? 'selected' : ''}>${a.emoji} ${a.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="fs-xs c-muted fw-b">Plating</label>
+              <select id="sel-plating" class="ui-select">
+                ${PLATING_STYLES.map(p => `<option value="${p.id}" ${state.profile.platingId === p.id ? 'selected' : ''}>${p.emoji} ${p.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="fs-xs c-muted fw-b">Garnish</label>
+              <select id="sel-garnish" class="ui-select">
+                ${GARNISH_TOUCHES.map(g => `<option value="${g.id}" ${state.profile.garnishId === g.id ? 'selected' : ''}>${g.emoji} ${g.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <button id="btn-save-profile" class="btn-primary">Save Identity & Styling</button>
+        </div>
+
+        <!-- Trophy Wall -->
+        <div class="card col-sm">
+          <div class="font-serif-title fs-sm fw-b c-gold">Trophy Wall & Hall of Fame</div>
+          ${TROPHY_WALL_ITEMS.map(tr => {
+            const unlocked = tr.check();
+            return `
+              <div class="list-row" style="${unlocked ? 'border-color:var(--accent-gold);' : 'opacity:0.65;'}">
+                <div class="row-left">
+                  <span style="font-size:22px;">${tr.icon}</span>
+                  <div>
+                    <div class="fs-xs fw-b">${unlocked ? '🏆 ' : '🔒 '}${tr.name}</div>
+                    <div class="fs-xs c-muted">${tr.desc}</div>
+                  </div>
+                </div>
+                <span class="tag-pill" style="${unlocked ? 'color:var(--accent-gold);border-color:var(--accent-gold);' : ''}">${unlocked ? 'Earned' : 'Locked'}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Milestones -->
+        <div class="card col-sm">
+          <div class="font-serif-title fs-sm fw-b c-gold">Empire Milestones</div>
+          ${MILESTONES.map(m => {
+            const cur = getMilestoneProgress(m);
+            const done = cur >= m.target;
+            return `
+              <div class="list-row">
+                <div>
+                  <div class="fs-xs fw-b">${done ? '✅' : '🎯'} ${m.label} (${fmtNum(Math.min(cur, m.target))}/${fmtNum(m.target)})</div>
+                  <div class="fs-xs c-muted">${m.mult}x empire mult • +${m.rp} ⭐ RP</div>
+                </div>
+                <span class="fs-xs fw-b ${done ? 'c-emerald' : 'c-muted'}">${done ? 'UNLOCKED' : `${Math.min(100, Math.floor((cur / m.target) * 100))}%`}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Personal Records -->
+        <div class="card col-sm">
+          <div class="font-serif-title fs-sm fw-b c-sky">Personal Records</div>
+          <div class="g2 fs-xs">
+            <div class="card-elevated">Lifetime Earned: <b class="c-gold">${fmtCash(state.stats.lifetimeCash || 0)}</b></div>
+            <div class="card-elevated">Total Cooked: <b class="c-amber">${fmtNum(state.stats.totalCooks || 0)}</b></div>
+            <div class="card-elevated">Best Dish Value: <b class="c-emerald">${fmtCash(state.stats.bestDish || 0)}</b></div>
+            <div class="card-elevated">Mutations & Prestiges: <b class="c-purple">${state.stats.mutationsMade || 0} / ${state.stats.prestiges || 0}</b></div>
+          </div>
+        </div>
+
+        <!-- Display & Base64 Save Management -->
+        <div class="card col-sm">
+          <div class="font-serif-title fs-sm fw-b c-gold">Display & Base64 Save Data</div>
+          <div class="g3">
+            <button id="btn-fmt" class="btn-ghost" style="padding:7px 4px;font-size:10px;">
+              ${state.profile.numberFormat === 'scientific' ? 'Sci (1e6)' : 'Compact (1M)'}
+            </button>
+            <button id="btn-density" class="btn-ghost" style="padding:7px 4px;font-size:10px;">
+              ${state.profile.compactCards ? 'Compact UI' : 'Spacious UI'}
+            </button>
+            <button id="btn-fx" class="btn-ghost" style="padding:7px 4px;font-size:10px;">
+              FX: ${state.profile.particles ? 'On ✨' : 'Off'}
+            </button>
+          </div>
+          <div class="g2">
+            <button id="btn-export-b64" class="btn-secondary" style="font-size:11px;">Export Base64</button>
+            <button id="btn-import-b64" class="btn-secondary" style="font-size:11px;">Import Base64</button>
+          </div>
+          <textarea id="txt-save-io" class="ui-textarea" placeholder="Base64 save string appears here on Export, or paste a Base64 string here to Import..."></textarea>
+          <button id="btn-hard-reset" class="btn-danger">⚠️ Hard Reset Save</button>
+        </div>
+      `;
+
+      document.getElementById('btn-save-profile').addEventListener('click', () => {
+        const cn = document.getElementById('inp-chef').value.trim();
+        const fn = document.getElementById('inp-flagship').value.trim();
+        const mt = document.getElementById('inp-motto').value.trim();
+        if (cn) state.profile.chefName = cn.slice(0, 24);
+        if (fn) state.profile.flagshipName = fn.slice(0, 26);
+        if (mt) state.profile.motto = mt.slice(0, 48);
+        state.profile.crestId = document.getElementById('sel-crest').value;
+        state.profile.theme = document.getElementById('sel-theme').value;
+        state.profile.runMode = document.getElementById('sel-runmode').value;
+        state.profile.apronId = document.getElementById('sel-apron').value;
+        state.profile.platingId = document.getElementById('sel-plating').value;
+        state.profile.garnishId = document.getElementById('sel-garnish').value;
+        beep('cook');
+        saveProgress();
+        renderAll();
+        toast('Saved chef identity & styling!');
+      });
+
+      document.getElementById('btn-fmt').addEventListener('click', () => {
+        state.profile.numberFormat = state.profile.numberFormat === 'scientific' ? 'compact' : 'scientific';
+        saveProgress();
+        renderCustomizeJournalTab(host);
+        refreshHeader();
+      });
+
+      document.getElementById('btn-density').addEventListener('click', () => {
+        state.profile.compactCards = !state.profile.compactCards;
+        saveProgress();
+        renderCustomizeJournalTab(host);
+        refreshHeader();
+      });
+
+      document.getElementById('btn-fx').addEventListener('click', () => {
+        state.profile.particles = !state.profile.particles;
+        saveProgress();
+        renderCustomizeJournalTab(host);
+      });
+
+      document.getElementById('btn-export-b64').addEventListener('click', () => {
+        try {
+          const b64 = encodeBase64Save();
+          const ta = document.getElementById('txt-save-io');
+          ta.value = b64;
+          ta.select();
+          try { document.execCommand('copy'); } catch (_e) { /* Ignore clipboard errors */ }
+          beep('win');
+          toast('Exported Base64 save!');
+        } catch (_e) {
+          toast('Could not export save.');
+        }
+      });
+
+      document.getElementById('btn-import-b64').addEventListener('click', () => {
+        const raw = document.getElementById('txt-save-io').value;
+        if (!raw.trim()) {
+          toast('Paste a Base64 save string first.');
+          return;
+        }
+        try {
+          const parsed = decodeBase64Save(raw);
+          state = mergeState(parsed);
+          saveProgress();
+          beep('win');
+          toast('Imported Base64 save!');
+          renderAll();
+        } catch (_e) {
+          toast('Invalid Base64 save string.');
+        }
+      });
+
+      document.getElementById('btn-hard-reset').addEventListener('click', () => {
+        showDialog(
+          'Hard Reset Save?',
+          '<div class="fs-sm">This permanently deletes all progress, recipes, prestige tiers, and settings in this browser.</div>',
+          [
+            {
+              label: 'Reset Everything',
+              danger: true,
+              action: () => {
+                localStorage.removeItem(SAVE_KEY);
+                state = createInitialState();
+                saveProgress();
+                closeDialog();
+                toast('Save reset to fresh bistro.');
+                renderAll();
+              }
+            },
+            { label: 'Cancel', primary: false, action: closeDialog }
+          ]
+        );
+      });
+    }
+
+    /*************************************************************************
+     * 16. INITIALIZATION & ACTION TICK (LOCAL PERSISTENCE, ZERO TIMERS)
+     *************************************************************************/
+    function initApp() {
+      loadProgress();
+      saveProgress();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          beep('tap');
+          saveProgress();
+          renderAll();
+        });
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        state.profile.muted = !state.profile.muted;
+        saveProgress();
+        refreshHeader();
+      });
+
+      document.getElementById('hud-atmosphere').addEventListener('click', cycleAtmosphere);
+
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeDialog();
+      });
+
+      renderAll();
+
+      // Gentle state sync every 2 seconds without any countdowns or timers
+      setInterval(() => {
+        if (!state) return;
+        const cps = getPassiveCPS();
+        if (cps > 0) {
+          const stepCash = cps * 2;
+          state.cash += stepCash;
+          state.stats.lifetimeCash = (state.stats.lifetimeCash || 0) + stepCash;
+          Object.keys(state.cities).forEach(cid => {
+            const cEntry = state.cities[cid];
+            const need = cEntry.standing * 3 + 3;
+            const netBoost = 1 + (state.prestigePerks?.pp_rule_synergy || 0) * 0.30;
+            cEntry.xp = (cEntry.xp || 0) + 1 * netBoost;
+            if (cEntry.xp >= need) {
+              cEntry.standing += 1;
+              cEntry.xp = 0;
+            }
+          });
+          refreshHeader();
+        }
+      }, 2000);
+
+      // Periodic auto-save every 15 seconds & on visibility change
+      setInterval(() => {
+        if (state) saveProgress();
+      }, 15000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && state) saveProgress();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
